@@ -1,0 +1,79 @@
+#include "queue.hpp"
+#include "weights.hpp"
+#include <chrono>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <random>
+#include <string>
+#include <thread>
+
+using Clock = std::chrono::steady_clock;
+using namespace std::chrono_literals;
+struct Event {
+    int id;
+    long long time_ns, latency_ns;
+    double x, y, probability;
+};
+
+int main(int argc, char** argv) {
+    if (argc != 5) {
+        std::fprintf(stderr, "usage: workload COUNT SEED normal|delay|drift|compute capture|off\n");
+        return 2;
+    }
+    int count, seed;
+    try {
+        auto parse = [](const std::string& value) {
+            size_t end;
+            int n = std::stoi(value, &end);
+            if (end != value.size()) throw 0;
+            return n;
+        };
+        count = parse(argv[1]);
+        seed = parse(argv[2]);
+    } catch (...) { return 2; }
+    std::string scenario(argv[3]), mode(argv[4]);
+    if (count < 1 || count > 10000000 || (mode != "capture" && mode != "off") ||
+        (scenario != "delay" && scenario != "drift" && scenario != "compute" && scenario != "normal")) return 2;
+    Queue<Event, 256, 16> queue;
+    std::atomic<bool> done{false};
+    auto writer = [&] {
+        std::puts("id,time_ns,latency_ns,x,y,probability");
+        for (;;) {
+            bool stopping = done.load(std::memory_order_acquire);
+            Event e;
+            if (queue.pop(e))
+                std::printf("%d,%lld,%lld,%.17g,%.17g,%.17g\n", e.id, e.time_ns, e.latency_ns, e.x, e.y, e.probability);
+            else if (stopping) break;
+            else std::this_thread::sleep_for(50us);
+        }
+    };
+    std::thread worker;
+    if (mode == "capture") worker = std::thread(writer);
+    std::mt19937 rng(seed);
+    std::uniform_real_distribution<double> signal(-1,1);
+    auto start = Clock::now();
+    int dropped = 0;
+    volatile double sink = 0;
+    for (int i=0; i<count; ++i) {
+        auto begin = Clock::now();
+        bool inject = i >= count/2 && i < count/2+5;
+        double x=signal(rng), y=x*0.8+signal(rng)*0.1;
+        if (inject && scenario == "drift") y += 2;
+        if (inject && scenario == "delay") std::this_thread::sleep_for(2ms);
+        if (inject && scenario == "compute")
+            for (int j=0; j<40000; ++j) sink = std::sin(x+j);
+        double p = 1/(1+std::exp(-(weights[0]*x+weights[1]*y+weights[2])));
+        sink = p;
+        auto finish = Clock::now();
+        Event e{i, std::chrono::duration_cast<std::chrono::nanoseconds>(finish-start).count(),
+                std::chrono::duration_cast<std::chrono::nanoseconds>(finish-begin).count(), x,y,p};
+        if (mode == "capture" && !queue.push(e, e.latency_ns >= 500000)) ++dropped;
+        std::this_thread::sleep_for(100us);
+    }
+    done.store(true,std::memory_order_release);
+    if (worker.joinable()) worker.join();
+    std::fprintf(stderr,"generated=%d dropped=%d\n",count,dropped);
+    return std::fflush(stdout) == 0 && !std::ferror(stdout) ? 0 : 1;
+}

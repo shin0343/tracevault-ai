@@ -1,0 +1,19 @@
+{
+  "platform": "Darwin",
+  "arch": "arm64",
+  "os": "25.6.0",
+  "python": "3.11.2 (v3.11.2:878ead1ac1, Feb  7 2023, 10:02:41) [Clang 13.0.0 (clang-1300.0.29.30)]",
+  "sqlite": "3.39.4",
+  "events": 400,
+  "binary_sha256": "1f2a2126fe77435dedfa436987a07a825ad4fd271952597659ffbc8496f281fd",
+  "seed_train": 11,
+  "seed_calibration": 22,
+  "seed_eval": [
+    41,
+    42,
+    43
+  ],
+  "p99": "nearest-rank ns from input generation through optional enqueue, excludes periodic sleep",
+  "throughput": "end-to-end including process start, flush, and pacing",
+  "recall": "raw events in five injected iterations and three surrounding iterations on either side"
+}

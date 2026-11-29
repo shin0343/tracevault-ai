@@ -1,5 +1,7 @@
 #include "queue.hpp"
 #include "weights.hpp"
+#include <algorithm>
+#include <vector>
 #include <chrono>
 #include <cmath>
 #include <cstdio>
@@ -54,6 +56,10 @@ int main(int argc, char** argv) {
     std::mt19937 rng(seed);
     std::uniform_real_distribution<double> signal(-1,1);
     auto start = Clock::now();
+    // Optional measurement harness, allocated before entering the measured loop.
+    std::vector<long long> samples;
+    bool measure = std::getenv("TRACEVAULT_BENCH") != nullptr;
+    if (measure) samples.reserve(count);
     int dropped = 0;
     volatile double sink = 0;
     for (int i=0; i<count; ++i) {
@@ -70,10 +76,17 @@ int main(int argc, char** argv) {
         Event e{i, std::chrono::duration_cast<std::chrono::nanoseconds>(finish-start).count(),
                 std::chrono::duration_cast<std::chrono::nanoseconds>(finish-begin).count(), x,y,p};
         if (mode == "capture" && !queue.push(e, e.latency_ns >= 500000)) ++dropped;
+        if (measure)
+            samples.push_back(std::chrono::duration_cast<std::chrono::nanoseconds>(Clock::now()-begin).count());
         std::this_thread::sleep_for(100us);
     }
     done.store(true,std::memory_order_release);
     if (worker.joinable()) worker.join();
+    if (measure) {
+        auto at = samples.begin() + (count*99LL + 99)/100 - 1;
+        std::nth_element(samples.begin(), at, samples.end());
+        std::fprintf(stderr,"p99_ns=%lld ", *at);
+    }
     std::fprintf(stderr,"generated=%d dropped=%d\n",count,dropped);
     return std::fflush(stdout) == 0 && !std::ferror(stdout) ? 0 : 1;
 }

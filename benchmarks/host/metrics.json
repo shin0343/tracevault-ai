@@ -1,0 +1,236 @@
+[
+  {
+    "seed": 11,
+    "scenario": "normal",
+    "mode": "capture",
+    "events_s": 7313.522418530635,
+    "p99_ns": 583,
+    "generated": 400,
+    "dropped": 0
+  },
+  {
+    "seed": 22,
+    "scenario": "normal",
+    "mode": "capture",
+    "events_s": 7344.649177125404,
+    "p99_ns": 167,
+    "generated": 400,
+    "dropped": 0
+  },
+  {
+    "seed": 31,
+    "scenario": "normal",
+    "mode": "off",
+    "events_s": 7292.7214223132605,
+    "p99_ns": 84,
+    "generated": 400,
+    "dropped": 0
+  },
+  {
+    "seed": 31,
+    "scenario": "normal",
+    "mode": "capture",
+    "events_s": 6896.5121118166435,
+    "p99_ns": 2209,
+    "generated": 400,
+    "dropped": 0
+  },
+  {
+    "seed": 31,
+    "scenario": "delay",
+    "mode": "off",
+    "events_s": 5846.493045645661,
+    "p99_ns": 2430125,
+    "generated": 400,
+    "dropped": 0
+  },
+  {
+    "seed": 31,
+    "scenario": "delay",
+    "mode": "capture",
+    "events_s": 5950.458730175323,
+    "p99_ns": 2503375,
+    "generated": 400,
+    "dropped": 0
+  },
+  {
+    "seed": 31,
+    "scenario": "compute",
+    "mode": "off",
+    "events_s": 7267.6619846435415,
+    "p99_ns": 73291,
+    "generated": 400,
+    "dropped": 0
+  },
+  {
+    "seed": 31,
+    "scenario": "compute",
+    "mode": "capture",
+    "events_s": 7376.977374122838,
+    "p99_ns": 80000,
+    "generated": 400,
+    "dropped": 0
+  },
+  {
+    "seed": 31,
+    "scenario": "drift",
+    "mode": "off",
+    "events_s": 7325.521020989943,
+    "p99_ns": 125,
+    "generated": 400,
+    "dropped": 0
+  },
+  {
+    "seed": 31,
+    "scenario": "drift",
+    "mode": "capture",
+    "events_s": 7427.299514410874,
+    "p99_ns": 166,
+    "generated": 400,
+    "dropped": 0
+  },
+  {
+    "seed": 32,
+    "scenario": "normal",
+    "mode": "capture",
+    "events_s": 7374.263064492869,
+    "p99_ns": 209,
+    "generated": 400,
+    "dropped": 0
+  },
+  {
+    "seed": 32,
+    "scenario": "normal",
+    "mode": "off",
+    "events_s": 7220.3577174011,
+    "p99_ns": 250,
+    "generated": 400,
+    "dropped": 0
+  },
+  {
+    "seed": 32,
+    "scenario": "delay",
+    "mode": "capture",
+    "events_s": 5970.0787742949915,
+    "p99_ns": 2504333,
+    "generated": 400,
+    "dropped": 0
+  },
+  {
+    "seed": 32,
+    "scenario": "delay",
+    "mode": "off",
+    "events_s": 5950.986190530941,
+    "p99_ns": 2386958,
+    "generated": 400,
+    "dropped": 0
+  },
+  {
+    "seed": 32,
+    "scenario": "compute",
+    "mode": "capture",
+    "events_s": 7280.189482315768,
+    "p99_ns": 80084,
+    "generated": 400,
+    "dropped": 0
+  },
+  {
+    "seed": 32,
+    "scenario": "compute",
+    "mode": "off",
+    "events_s": 7286.743260224375,
+    "p99_ns": 73459,
+    "generated": 400,
+    "dropped": 0
+  },
+  {
+    "seed": 32,
+    "scenario": "drift",
+    "mode": "capture",
+    "events_s": 7396.221688442663,
+    "p99_ns": 167,
+    "generated": 400,
+    "dropped": 0
+  },
+  {
+    "seed": 32,
+    "scenario": "drift",
+    "mode": "off",
+    "events_s": 7370.865901253191,
+    "p99_ns": 84,
+    "generated": 400,
+    "dropped": 0
+  },
+  {
+    "seed": 33,
+    "scenario": "normal",
+    "mode": "off",
+    "events_s": 7349.96876838442,
+    "p99_ns": 84,
+    "generated": 400,
+    "dropped": 0
+  },
+  {
+    "seed": 33,
+    "scenario": "normal",
+    "mode": "capture",
+    "events_s": 7361.189903674969,
+    "p99_ns": 417,
+    "generated": 400,
+    "dropped": 0
+  },
+  {
+    "seed": 33,
+    "scenario": "delay",
+    "mode": "off",
+    "events_s": 5863.526435609883,
+    "p99_ns": 2514208,
+    "generated": 400,
+    "dropped": 0
+  },
+  {
+    "seed": 33,
+    "scenario": "delay",
+    "mode": "capture",
+    "events_s": 5979.870289012395,
+    "p99_ns": 2081416,
+    "generated": 400,
+    "dropped": 0
+  },
+  {
+    "seed": 33,
+    "scenario": "compute",
+    "mode": "off",
+    "events_s": 7248.882793930068,
+    "p99_ns": 74416,
+    "generated": 400,
+    "dropped": 0
+  },
+  {
+    "seed": 33,
+    "scenario": "compute",
+    "mode": "capture",
+    "events_s": 7343.930011386598,
+    "p99_ns": 78875,
+    "generated": 400,
+    "dropped": 0
+  },
+  {
+    "seed": 33,
+    "scenario": "drift",
+    "mode": "off",
+    "events_s": 7329.089049152667,
+    "p99_ns": 125,
+    "generated": 400,
+    "dropped": 0
+  },
+  {
+    "seed": 33,
+    "scenario": "drift",
+    "mode": "capture",
+    "events_s": 7449.061186109256,
+    "p99_ns": 167,
+    "generated": 400,
+    "dropped": 0
+  }
+]

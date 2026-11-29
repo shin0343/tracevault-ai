@@ -4,6 +4,8 @@ from collections import deque
 import csv
 import json
 import math
+import os
+import tempfile
 from pathlib import Path
 import sqlite3
 import statistics
@@ -41,7 +43,10 @@ def fit(train, calibration):
     # Its leading eigenvector is (1, sign(covariance)) / sqrt(2).
     sign = 1 if sum((a-mx)*(b-my) for a,b in zip(x,y)) >= 0 else -1
     model = dict(version=1, features=['x','y'], mx=mx, my=my, sx=sx, sy=sy, sign=sign)
-    scores = sorted(project(r, model)[1] for r in read(calibration))
+    held_out = list(read(calibration))
+    latencies = sorted(r[2] for r in held_out)
+    model['latency_limit_ns'] = max(1, latencies[math.ceil(.995*len(latencies))-1])
+    scores = sorted(project(r, model)[1] for r in held_out)
     model['limit'] = scores[math.ceil(.995*len(scores))-1]
     return model
 
@@ -60,9 +65,11 @@ def retain(source, output, model, policy, budget):
     if budget < 0 or policy not in POLICIES or model['version'] != 1 or model['features'] != ['x','y']:
         raise ValueError('invalid retention configuration')
     # Exclusive creation protects existing recordings, including during retries.
-    with open(output, 'xb'):
-        pass
-    db = sqlite3.connect(output)
+    if Path(output).exists():
+        raise FileExistsError(output)
+    fd, staging = tempfile.mkstemp(dir=Path(output).parent, prefix='.tracevault-')
+    os.close(fd)
+    db = sqlite3.connect(staging)
     try:
         with db:
             db.execute('BEGIN')
@@ -91,7 +98,7 @@ def retain(source, output, model, policy, budget):
                            (seq,row[1],int(trigger),tier,payload,zlib.crc32(payload)))
             for row in read(source):
                 pc, score = project(row, model)
-                trigger = row[2] >= 500000 or (policy in ('adaptive','anomaly') and score > model['limit'])
+                trigger = row[2] > model['latency_limit_ns'] or (policy in ('adaptive','anomaly') and score > model['limit'])
                 context = policy in ('adaptive','ring')
                 if trigger:
                     last_trigger = row[0]
@@ -105,8 +112,11 @@ def retain(source, output, model, policy, budget):
             for item in pending:
                 save(item)
             db.execute('insert into run values(?,?,?,?)',(json.dumps(model),policy,budget,used))
+        db.close()
+        os.link(staging, output)
     finally:
         db.close()
+        os.unlink(staging)
 
 
 def timeline(path):

@@ -1,10 +1,20 @@
-# TraceVault AI
+## Why we built TraceVault AI
 
-Embedded inference teams need original evidence when a model stalls or its inputs drift. A tight storage budget makes continuous raw capture expensive. TraceVault keeps raw records around a detected incident and stores compact principal-component coefficients for routine observations.
+A latency alert can tell an embedded ML team when an inference stalled. Diagnosing the incident takes the original inputs and prediction around the spike. Continuous raw capture quickly fills a fixed storage budget. TraceVault AI keeps the evidence needed to replay an incident and uses the rest of the budget for compressed routine observations.
 
-The C++ inference producer runs on QNX 8.0.0. A fixed-capacity queue feeds a native QNX message stream. The archive enforces a complete file budget and checks each record on readback. A local web console can inject delay in the QNX workload, then show original inputs, reconstructed observations and explicit evidence losses.
+## How it works on QNX 8
 
-A QEMU x86-64 run verified 400 Native IPC deliveries with no drops, C++/Python projection parity and kernel trace markers. At a 3,200-byte cap on three new seeds and three controlled fault types, the policy with a 25% routine allocation retained all 99 raw incident-context events and 270 routine coefficients. The matched-detector ring retained all 99 raw events and zero routine coefficients. A 50% routine allocation retained 71 of the same 99 context events. The repository includes the inputs, results, build steps and limits.
+A C++ inference producer writes to a fixed-capacity queue. A separate streaming path uses native QNX message passing. The QNX archive writer stores raw observations around detected faults and one principal-component coefficient per retained routine observation. Every stored record has a CRC. The reader recovered a verified prefix of 55 records after a forced writer exit.
+
+In the live console, inject a delay into the running QNX workload and inspect the original inputs, duration and classifier probability for the selected event. The console labels reconstructed and missing payloads. A separate kernel trace has TraceEvent markers bounding the injected fault and native message calls.
+
+## What we measured
+
+At the same 3,200-byte complete archive cap on QNX 8.0.0 x86-64 in QEMU, the matched ring kept 99 of 99 raw context events over nine fault runs. A 25% routine allocation kept those 99 events and 270 PC1 records. A 50% routine allocation kept 71 raw context events and 549 PC1 records. The 25% ceiling is an opt-in configuration. Capture increased median inference-path p99 from 9.006 to 10.007 microseconds across five emulated pairs. The 5% goal remains open, along with physical-device timing.
+
+## Reproduce it
+
+[Open the hands-on Codelab](https://shin0343.github.io/tracevault-ai/codelab/) to build, capture and replay. [Target build and test instructions](https://github.com/shin0343/tracevault-ai/blob/v1.0.0-rc1/docs/qnx/QNX_EVIDENCE.md) cover the SDK, target check and trace. The [evaluation report](https://github.com/shin0343/tracevault-ai/blob/v1.0.0-rc1/docs/evaluation/QNX_REPORT.md) links the raw data, seeds and policy details.
 
 **Category**
 Developer Tooling & Host Tools

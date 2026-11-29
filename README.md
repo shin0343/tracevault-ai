@@ -17,10 +17,10 @@ python3 tools/dashboard.py build/workload benchmarks/live/model.json runs/demo
 
 Open http://127.0.0.1:8877, start a capture, then inject a delay. The panel plots measured latencies. After the 1,500th event, inspect trigger records and compare raw, reconstructed and missing payloads. Each live session streams into a SQLite snapshot under runs/demo. Model thresholds in this quickstart were learned on a Mac; calibrate on the target before using them for diagnosis.
 
-[Command-line codelab](docs/codelab/README.md) · [Host benchmark](docs/evaluation/CLAIM_LEDGER.md) · [QNX build and target check](docs/qnx/QNX_EVIDENCE.md) · [Phase status](docs/STATUS.md)
+[Interactive QNX codelab](https://shin0343.github.io/tracevault-ai/codelab/) · [Host benchmark](docs/evaluation/CLAIM_LEDGER.md) · [QNX build and target check](docs/qnx/QNX_EVIDENCE.md) · [Phase status](docs/STATUS.md)
 
 To inspect a native recording, use the same dashboard command with --archive followed by the returned .tv path. For a comparison with complete file-length ceilings, run tools/archive_benchmark.py against build/archive. The [21-second host recording](submission/video/host-demo.webm) shows the current live demo.
 
 ## Verified on QNX 8
 
-The x86-64 QNX 8.0.0 QEMU run passed the native IPC, overflow, recovery and archive readback checks. The [QNX target guide](docs/qnx/QNX_EVIDENCE.md) reproduces the build, image launch and on-device checks. The [32-second demo](submission/video/TraceVault-QNX-demo.mp4) shows a real delay injected on QNX from the browser. See the [target evaluation](docs/evaluation/QNX_REPORT.md) for the storage trade-off and the measured latency limits.
+The x86-64 QNX 8.0.0 QEMU run passed the native IPC, overflow, recovery and archive readback checks. The [QNX target guide](docs/qnx/QNX_EVIDENCE.md) reproduces the build, image launch and on-device checks. The [96.8-second English demo](submission/video/TraceVault-QNX-judge.mp4) shows a real delay injected on QNX and the measured archive trade-off. See the [target evaluation](docs/evaluation/QNX_REPORT.md) for the storage trade-off and the measured latency limits.

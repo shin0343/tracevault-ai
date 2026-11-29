@@ -1,0 +1,30 @@
+[
+  {
+    "id": "01",
+    "text": "This spike happened on a live Q N X target. One inference stalled. When storage is tight, can you still recover the original sensor readings around that spike? That is the problem Trace Vault solves."
+  },
+  {
+    "id": "02",
+    "text": "The inference thread writes to a bounded queue. A separate process delivers the stream through native Q N X message passing. The recorder saves principal components for routine observations and keeps the original inputs around an incident. Every record has a checksum."
+  },
+  {
+    "id": "03",
+    "text": "The capture is running. I add a delay to the next five predictions. Every measurement comes from the running Q N X process. Watch the spike. Now look at what survived."
+  },
+  {
+    "id": "04",
+    "text": "Here is the raw event with its original sensor inputs and predicted probability. The timeline labels reduced records and shows which payloads are missing. A separate kernel trace shows where the delay starts and ends."
+  },
+  {
+    "id": "05",
+    "text": "Here is the tradeoff from the held out runs. Every policy receives the same inputs and thirty two hundred bytes per file. The matched ring keeps all ninety nine critical records. With a quarter of the budget reserved for routine data, we match that recall and keep two hundred seventy additional coefficients."
+  },
+  {
+    "id": "06",
+    "text": "The larger routine allocation lost twenty eight of the original events. Capture raised tail latency by eleven percent in the emulator. The repository has the raw traces and commands to reproduce both results."
+  },
+  {
+    "id": "07",
+    "text": "Follow the tutorial. Build for Q N X, trigger an incident, and replay the original prediction. See what fits inside your storage budget."
+  }
+]

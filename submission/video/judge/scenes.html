@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TraceVault AI · QNX Global Hackathon demo</title>
+<style>
+:root{--dark:#151c16;--paper:#eff0e6;--lime:#dafa82;--line:#9ca994;--soft:#5a6a57;--dim:#acbaa4}
+*{box-sizing:border-box}body{margin:0;font-family:"Helvetica Neue",Arial,sans-serif}
+#stage{width:1920px;height:1080px;background:var(--paper);color:var(--dark);position:relative;overflow:hidden}
+#stage.dark{background:var(--dark);color:var(--paper)}
+header{height:108px;display:flex;align-items:center;justify-content:space-between;margin:0 80px;border-bottom:1px solid var(--line)}
+.dark header{border-color:#53604e}
+.brand{display:flex;align-items:center;gap:18px;font-size:29px;font-weight:700;letter-spacing:-.05em}
+.mark{display:inline-flex;gap:6px;transform:skewX(-15deg);align-items:end}
+.mark i{display:block;width:5px;background:#426f32;height:16px}.mark i:nth-child(2){height:22px}.mark i:nth-child(3){height:29px}.dark .mark i{background:var(--lime)}
+.mono,.eyebrow{font-family:Menlo,monospace;font-size:21px;letter-spacing:.04em}.eyebrow{font-weight:700;text-transform:uppercase;color:var(--soft)}.dark .eyebrow{color:var(--lime)}
+h1,h2,p{margin:0}h1,h2{font-weight:680;letter-spacing:-.068em;line-height:.99}h1{font-size:108px}h2{font-size:79px}
+p{font-size:33px;line-height:1.21;letter-spacing:-.018em}.muted{color:var(--soft)}.dark .muted{color:var(--dim)}
+.content{position:absolute;left:80px;right:80px;top:158px;bottom:149px}
+.split{height:100%;display:grid;grid-template-columns:670px 1fr;align-items:center;gap:58px}
+.split p,.end p{margin-top:29px;max-width:620px}.split h1,.split h2{margin-top:22px}
+.screen{position:relative;overflow:hidden;border:1px solid #697565;border-radius:18px;background:#e8ecdf}
+.screen img{width:100%;display:block}.peak img{height:auto;margin-top:-162px}
+.peak{height:485px;align-self:center}.peak-tag{margin-top:16px;color:var(--dim)}
+.metric{font:700 141px/.98 Menlo,monospace;letter-spacing:-.1em;color:var(--lime);margin-bottom:16px}.metric small{font-size:.44em;letter-spacing:-.08em}
+.toptitle h2{margin-top:17px}
+.pipeline{display:grid;grid-template-columns:1fr 52px 1fr 52px 1fr 52px 1fr;gap:14px;align-items:center;margin-top:58px}
+.node{height:243px;padding:24px;display:flex;flex-direction:column;justify-content:space-between;border:2px solid var(--line);border-radius:15px;transition:background .3s}
+.node strong{font-size:36px;letter-spacing:-.05em;line-height:1.02}.node span:last-child{color:var(--soft);font-size:23px}.node.active{background:var(--lime);border-color:#527436}
+.arrow{font-size:39px;color:var(--soft)}
+.rail{display:flex;gap:14px;flex-wrap:wrap;margin-top:35px}
+.chip{padding:13px 19px;border:1px solid var(--line);border-radius:6px;font:22px Menlo,monospace}.chip b{color:#2e6828}
+.live .content{top:152px}.live-slot{position:absolute;left:80px;top:153px;width:1064px;height:730px;border:1px solid #71816b;border-radius:0;background:#e9eddf}
+.live-side{position:absolute;left:1209px;top:233px;width:626px}.live-side h2{margin-top:24px}.live-side p{margin-top:27px}.live-side .mono{margin-top:48px}
+.pulse{display:inline-block;width:14px;height:14px;background:var(--lime);border-radius:50%;margin-right:14px;box-shadow:0 0 12px #bfff53aa}
+.live-event{font:650 78px Menlo,monospace;letter-spacing:-.1em;color:var(--lime);margin-top:40px}
+.recover{display:grid;grid-template-columns:1.15fr 1fr;gap:38px;margin-top:44px}
+.evidence{padding:28px;background:#e4e9de;border:1px solid var(--line);border-radius:14px;min-height:444px}.evidence h3{font-size:40px;letter-spacing:-.055em;margin:16px 0 12px}.evidence p{font-size:26px}
+.source-crop{height:232px;margin-top:21px;position:relative;background:#edf0e6;border:1px solid #afbca8;overflow:hidden;border-radius:7px}
+.source-crop img{position:absolute;width:2100px;left:-1300px;top:-1030px}
+.trace{background:#202921;color:#eff0e6;border-color:#455a42}.trace .eyebrow{color:var(--lime)}.trace p{color:#c9d7c4}
+pre{white-space:pre-wrap;line-height:1.55;color:var(--lime);font-size:24px;margin-top:29px}
+.highlight{box-shadow:0 0 0 3px #558141}
+.bench{margin-top:43px;border-collapse:collapse;width:100%;font-size:32px}
+.bench th,.bench td{text-align:left;border-bottom:1px solid #52654d;padding:22px 25px}.bench th{font:21px Menlo,monospace;color:#c6d4be}
+.bench td:nth-child(2),.bench td:nth-child(3){width:31%;font:34px Menlo,monospace}
+.bench tr.current{background:var(--lime);color:var(--dark)}.bench tr.deferred{opacity:.48}.bar{height:7px;background:#7ca75c;margin-top:9px;border-radius:8px}.current .bar{background:#365a32}
+.footnote{margin-top:24px;font-size:23px;color:var(--dim)}
+.limits{display:grid;grid-template-columns:1fr 1fr;gap:27px;margin-top:57px}
+.limit{padding:30px 34px;border:2px solid var(--line);border-radius:13px;background:#e6eadf}.limit strong{display:block;font:700 114px/1.03 Menlo,monospace;letter-spacing:-.10em;color:#2f562a}
+.limit p{margin-top:17px}.limit .mono{margin-top:16px;color:var(--soft)}
+.end{align-content:center;text-align:center}.end p{margin:30px auto;max-width:1050px}.end h1{margin-top:25px}.url{display:inline-block;font:700 35px Menlo,monospace;background:var(--lime);color:var(--dark);padding:22px 33px;border-radius:8px;margin-top:16px}.source{font-size:23px!important}
+.caption{position:absolute;left:80px;right:80px;bottom:39px;display:flex;justify-content:center;pointer-events:none}
+.caption span{max-width:100%;padding:12px 22px;border-radius:8px;background:#101510;color:#fff;font:600 38px/1.1 "Helvetica Neue",Arial,sans-serif;text-align:center;min-height:64px;white-space:nowrap}
+.caption span:empty{visibility:hidden}.progress{position:absolute;bottom:0;left:0;width:100%;display:flex;height:5px;gap:5px}.progress i{flex:1;background:#75816d55}.progress i.on{background:#678b33}.dark .progress i.on{background:var(--lime)}
+</style>
+</head>
+<body>
+<div id="stage">
+<header><div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>TraceVault AI</div><div class="mono" id="context">QNX GLOBAL HACKATHON</div></header>
+<main class="content"></main>
+<div class="caption"><span></span></div>
+<div class="progress" aria-hidden="true"></div>
+</div>
+<script>
+const main = document.querySelector("main");
+const stage = document.querySelector("#stage");
+const labels = ["Live target", "Capture architecture", "Live console", "Evidence and replay", "Fixed-budget evaluation", "Measured limits", "Codelab"];
+const experiment = [
+  ["Matched ring", 99, 0],
+  ["Adaptive · 25% routine ceiling", 99, 270],
+  ["Adaptive · 50% routine ceiling", 71, 549],
+];
+function draw(scene, phase, caption) {
+  const dark = [1, 3, 5, 7].includes(scene);
+  stage.className = [dark ? "dark" : "", scene === 3 ? "live" : ""].join(" ");
+  document.querySelector("#context").textContent = labels[scene - 1].toUpperCase() + " / QNX 8";
+  document.querySelector(".caption span").textContent = caption;
+  document.querySelector(".progress").innerHTML = labels.map((_, i) => `<i class="${i < scene ? "on" : ""}"></i>`).join("");
+  main.className = "content";
+  switch (scene) {
+    case 1:
+      main.innerHTML = `<div class="split"><div><div class="eyebrow">RECORDED ON QNX 8 / X86-64 QEMU</div>
+        <h1 style="margin-bottom:26px;font-size:90px">An inference stalled.</h1>
+        <div class="metric">3.24 <small>ms</small></div><p class="muted">Can you still recover the original sensor readings?</p></div>
+        <div><div class="screen peak"><img src="../qnx-console.png" alt="Original QNX console capture"></div><div class="mono peak-tag">LIVE CAPTURE / OBSERVED PEAK</div></div></div>`;
+      break;
+    case 2:
+      main.innerHTML = `<div class="toptitle"><div class="eyebrow">Native QNX pipeline</div><h2>Record evidence off the inference thread.</h2></div>
+        <div class="pipeline">${[
+          ["QNX process", "Inference", "Latency · two inputs · probability"],
+          ["Producer-side", "Bounded queue", "Fixed capacity · explicit drops"],
+          ["Native IPC", "Message passing", "MsgSend / MsgReceive / MsgReply"],
+          ["QNX recorder", "Byte-capped archive", "Per-record checksum"],
+        ].map(([tag, name, sub], i) =>
+          `<div class="node ${i === phase ? "active" : ""}"><span class="eyebrow">${tag}</span><strong>${name}</strong><span>${sub}</span></div>`
+        ).join('<span class="arrow" aria-hidden="true">→</span>')}</div>
+        <div class="rail"><span class="chip"><b>RAW</b> · incident context</span><span class="chip"><b>PC1</b> · routine coefficient</span><span class="chip">CRC · each stored record</span></div>`;
+      break;
+    case 3:
+      main.innerHTML = `<div class="live-side"><div class="eyebrow"><span class="pulse"></span>QNX 8.0.0 · QEMU</div><h2>Inject a delay.</h2>
+        <p class="muted">A live browser session controls the QNX workload.</p>
+        <div class="live-event">${phase ? "3.24 ms" : "+2 ms"}</div>
+        <div class="mono">${phase ? "OBSERVED PEAK" : "REQUESTED DELAY · 5 INFERENCES"}</div></div>`;
+      main.insertAdjacentHTML("afterbegin", '<div class="live-slot" style="left:0;top:-5px"></div>');
+      main.querySelector(".live-side").style.left = "1129px";
+      main.querySelector(".live-side").style.top = "75px";
+      break;
+    case 4:
+      main.innerHTML = `<div class="toptitle"><div class="eyebrow">Evidence inspection</div><h2>Recover the original observation.</h2></div>
+        <div class="recover">
+          <article class="evidence ${phase === 0 ? "highlight" : ""}"><div class="eyebrow">Browser capture</div><h3>Raw event 147</h3><p>Original inputs, measured duration and probability.</p><div class="source-crop"><img src="../qnx-console.png" alt="Original inspector excerpt for event 147"></div></article>
+          <article class="evidence trace ${phase === 1 ? "highlight" : ""}"><div class="eyebrow">Separate target validation</div><h3>Kernel trace markers</h3><p>QNX TraceEvent links a delay episode to sample IDs.</p>
+          <pre>USREVENT  delay begin  id=200
+USREVENT  delay end    id=205
+
+KER_CALL  MSG_SENDV
+KER_CALL  MSG_REPLYV</pre></article>
+        </div>`;
+      break;
+    case 5:
+      main.innerHTML = `<div class="toptitle"><div class="eyebrow">QNX holdout · 9 fault runs</div><h2>Same evidence in. 3,200 bytes per file.</h2></div>
+        <table class="bench"><thead><tr><th>Retention policy</th><th>Raw incident context</th><th>Routine PC1 records</th></tr></thead><tbody>${experiment.map(([name, raw, pc], i) =>
+          `<tr class="${i === phase ? "current" : i > phase ? "deferred" : ""}"><td>${name}</td><td>${raw} / 99<div class="bar" style="width:${raw / 0.99}%"></div></td><td>${pc}<div class="bar" style="width:${pc / 5.49}%"></div></td></tr>`
+        ).join("")}</tbody></table><p class="footnote">Three fresh seeds × delay, compute and sensor drift. Complete archive sizes include framing and CRCs.</p>`;
+      break;
+    case 6:
+      main.innerHTML = `<div class="toptitle"><div class="eyebrow">Failure modes and cost</div><h2>Budget and timing both matter.</h2></div>
+        <div class="limits">
+          <article class="limit ${phase === 0 ? "highlight" : ""}"><strong>28</strong><p>Raw context records lost with the 50% routine ceiling.</p><div class="mono">71 / 99 RAW CONTEXT EVENTS</div></article>
+          <article class="limit ${phase === 1 ? "highlight" : ""}"><strong>+11.1%</strong><p>Inference-path p99 with capture enabled in QEMU.</p><div class="mono">9.006 → 10.007 µs · MEDIAN OF 5 PAIRS</div></article>
+        </div>`;
+      break;
+    case 7:
+      main.classList.add("end");
+      main.innerHTML = `<div class="eyebrow">Interactive walkthrough</div><h1>Replay the incident.</h1><p class="muted">Cross-compile for QNX. Trigger a fault. Verify the original prediction.</p><div class="url">shin0343.github.io/tracevault-ai/codelab/</div><p class="source muted">Source and measured results on GitHub · shin0343/tracevault-ai</p>`;
+      break;
+  }
+}
+draw(1, 0, "");
+</script>
+</body>
+</html>

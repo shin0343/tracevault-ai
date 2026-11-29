@@ -5,4 +5,4 @@ Use the root README for the host build and UI. Use `docs/qnx/QNX_EVIDENCE.md` to
 1. Deploy the binaries and run `sh target-check.sh`. Expect 400 observations with byte-identical native IPC transfer, then a verified archive.
 2. Run `sh target-recovery.sh`. Expect explicit incomplete-archive detection and a checked prefix.
 3. Start the dashboard with the target SSH alias and the supplied QNX archive. Start capture and inject 2 ms of delay. Inspect a raw event and the file-budget comparison.
-4. Follow `docs/codelab/README.md` to rerun the policy comparison and replay stored evidence.
+4. Follow the [public Codelab](https://shin0343.github.io/tracevault-ai/codelab/) to rerun the policy comparison and replay stored evidence.

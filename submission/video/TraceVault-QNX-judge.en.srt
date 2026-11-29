@@ -1,0 +1,139 @@
+1
+00:00:00,200 --> 00:00:02,920
+This spike happened on a live QNX target.
+
+2
+00:00:03,120 --> 00:00:04,800
+One inference stalled.
+
+3
+00:00:04,960 --> 00:00:08,440
+When storage is tight, can you still recover the original
+
+4
+00:00:08,440 --> 00:00:10,200
+sensor readings around that spike?
+
+5
+00:00:10,280 --> 00:00:12,640
+That is the problem TraceVault solves.
+
+6
+00:00:13,320 --> 00:00:15,920
+The inference thread writes to a bounded queue.
+
+7
+00:00:16,080 --> 00:00:20,720
+A separate process delivers the stream through native QNX
+
+8
+00:00:20,720 --> 00:00:21,720
+message passing.
+
+9
+00:00:21,840 --> 00:00:24,840
+The recorder saves principal components for routine
+
+10
+00:00:24,840 --> 00:00:28,640
+observations and keeps the original inputs around an incident.
+
+11
+00:00:28,640 --> 00:00:30,760
+Every record has a checksum.
+
+12
+00:00:31,320 --> 00:00:32,560
+The capture is running.
+
+13
+00:00:32,760 --> 00:00:35,320
+I add a delay to the next five predictions.
+
+14
+00:00:35,600 --> 00:00:38,800
+Every measurement comes from the running QNX process.
+
+15
+00:00:39,080 --> 00:00:40,120
+Watch the spike.
+
+16
+00:00:40,200 --> 00:00:41,800
+Now look at what survived.
+
+17
+00:00:42,520 --> 00:00:45,600
+Here is the raw event with its original sensor inputs and
+
+18
+00:00:45,600 --> 00:00:46,880
+predicted probability.
+
+19
+00:00:47,240 --> 00:00:50,880
+The timeline labels reduced records and shows which payloads
+
+20
+00:00:50,880 --> 00:00:51,600
+are missing.
+
+21
+00:00:51,600 --> 00:00:55,040
+A separate kernel trace shows where the delay starts and ends.
+
+22
+00:00:55,680 --> 00:00:58,120
+Here is the tradeoff from the held-out runs.
+
+23
+00:00:58,720 --> 00:01:02,280
+Every policy receives the same inputs and 3,200 bytes per
+
+24
+00:01:02,280 --> 00:01:02,840
+file.
+
+25
+00:01:02,840 --> 00:01:06,320
+The matched ring keeps all 99 critical records.
+
+26
+00:01:06,440 --> 00:01:09,640
+With a quarter of the budget reserved for routine data,
+
+27
+00:01:09,720 --> 00:01:13,320
+we match that recall and keep 270 additional coefficients.
+
+28
+00:01:14,240 --> 00:01:18,520
+The larger routine allocation lost 28 of the original events.
+
+29
+00:01:18,680 --> 00:01:22,280
+Capture raised tail latency by 11% in the emulator.
+
+30
+00:01:22,520 --> 00:01:25,800
+The repository has the raw traces and commands to reproduce
+
+31
+00:01:25,800 --> 00:01:26,680
+both results.
+
+32
+00:01:27,440 --> 00:01:28,440
+Follow the tutorial.
+
+33
+00:01:28,600 --> 00:01:31,600
+Build for QNX, trigger an incident,
+
+34
+00:01:32,040 --> 00:01:33,680
+and replay the original prediction.
+
+35
+00:01:33,880 --> 00:01:36,360
+See what fits inside your storage budget.

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore a recorded QNX inference incident and replay a prediction from its original sensor readings.">
+  <meta name="theme-color" content="#eef1e8">
+  <title>TraceVault AI · QNX incident explorer</title>
+  <link rel="stylesheet" href="demo.css">
+  <script src="demo.js" defer></script>
+</head>
+<body>
+  <header class="site-header wrap">
+    <a class="brand" href="./"><span class="mark" aria-hidden="true"></span>TraceVault AI</a>
+    <nav aria-label="Project links">
+      <a href="https://shin0343.github.io/tracevault-ai/codelab/">Codelab</a>
+      <a href="https://github.com/shin0343/tracevault-ai">Source</a>
+    </nav>
+  </header>
+
+  <main class="wrap" id="main">
+    <div class="intro">
+      <div>
+        <h1>Trace the fault.</h1>
+        <p>Inspect a QNX inference spike and replay its prediction from the original sensor readings.</p>
+      </div>
+      <div class="provenance"><strong>Recorded QNX archive</strong><span>QNX 8.0.0 x86-64 in QEMU</span></div>
+    </div>
+
+    <noscript><p class="error">Enable JavaScript to explore the recording or open the <a href="https://shin0343.github.io/tracevault-ai/codelab/">Codelab</a>.</p></noscript>
+    <p id="load-status" class="load-status" role="status">Opening the QNX recording…</p>
+
+    <div id="explorer" hidden>
+      <div class="workspace">
+        <section class="scope" aria-labelledby="chart-title">
+          <div class="scope-head">
+            <div><h2 id="chart-title">Inference latency</h2><p class="peak" id="peak"></p><p class="chart-note">Peak in recorded raw context</p></div>
+            <button class="peak-button" id="jump" type="button">Inspect peak</button>
+          </div>
+          <canvas id="chart" aria-label="Recorded inference latency around the delay. Use the event controls to inspect each point."></canvas>
+          <div class="scope-foot"><span>Raw context</span><span id="window"></span></div>
+        </section>
+
+        <section class="inspector" aria-labelledby="inspector-title">
+          <div class="inspector-head"><h2 id="inspector-title" tabindex="-1">Event inspector</h2><span class="tier" id="tier"></span></div>
+          <div class="record-id"><strong id="event-id"></strong><span id="event-time"></span></div>
+          <dl id="values"></dl>
+          <button class="replay" id="replay" type="button">Replay prediction</button>
+          <p class="replay-result" id="replay-result" role="status"></p>
+        </section>
+      </div>
+
+      <section class="timeline" aria-labelledby="timeline-title">
+        <div class="timeline-head">
+          <div><h2 id="timeline-title">Evidence timeline</h2><p id="archive-summary"></p></div>
+          <div class="filters" role="group" aria-label="Filter by evidence tier">
+            <button type="button" data-filter="all" aria-pressed="true">All events</button>
+            <button type="button" data-filter="raw" aria-pressed="false">Raw</button>
+            <button type="button" data-filter="pc1" aria-pressed="false">PC1</button>
+            <button type="button" data-filter="lost" aria-pressed="false">Omitted</button>
+          </div>
+        </div>
+        <canvas id="strip" aria-label="Evidence tiers across the recording. The event slider provides equivalent keyboard controls."></canvas>
+        <div class="timeline-controls">
+          <div class="legend" aria-label="Evidence counts">
+            <span class="legend-raw" id="raw-count"></span>
+            <span class="legend-pc1" id="pc1-count"></span>
+            <span class="legend-lost" id="lost-count"></span>
+          </div>
+          <div class="scrubber">
+            <button type="button" id="previous" aria-label="Previous event">←</button>
+            <input type="range" id="event" min="0" value="0" aria-label="Select recorded event">
+            <button type="button" id="next" aria-label="Next event">→</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="benchmark" aria-labelledby="benchmark-title">
+        <div><h2 id="benchmark-title">What fits in <span id="budget"></span>?</h2>
+          <p id="experiment"></p>
+          <a href="https://github.com/shin0343/tracevault-ai/blob/main/docs/evaluation/QNX_REPORT.md">Read the QNX evaluation</a>
+        </div>
+        <table>
+          <thead><tr><th scope="col">Policy</th><th scope="col">Raw context</th><th scope="col">Routine PC1</th></tr></thead>
+          <tbody id="comparison"></tbody>
+        </table>
+      </section>
+    </div>
+  </main>
+
+  <footer class="wrap site-footer">
+    <a href="https://github.com/shin0343/tracevault-ai/blob/v1.0.0-rc1/submission/video/qnx-delay.tv">Original QNX archive</a>
+    <a href="https://shin0343.github.io/tracevault-ai/codelab/">Run it on QNX</a>
+  </footer>
+</body>
+</html>

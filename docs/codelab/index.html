@@ -59,7 +59,7 @@ python3 tools/replay.py "$lab/trace.db" 197 207</code></pre></div>
 </section>
 <section id="target">
 <p class="step">03 / RUN ON QNX</p><h2>Inject a delay on the target</h2>
-<p>Follow the <a href="https://github.com/shin0343/tracevault-ai/blob/v1.0.0-rc1/docs/qnx/QNX_EVIDENCE.md">QNX target guide</a> to install the licensed QNX SDP 8, cross-compile, boot the image, copy the binaries and configure the <code>tracevault-qnx</code> SSH alias. Run <code>sh target-check.sh</code> on the target before continuing in the host terminal.</p>
+<p>Follow the <a href="https://github.com/shin0343/tracevault-ai/blob/v1.0.0-rc1/docs/qnx/QNX_EVIDENCE.md">QNX target guide</a> to install the licensed QNX SDP 8, cross-compile, boot the image, copy the binaries to <code>/data/tracevault</code> and configure the <code>tracevault-qnx</code> SSH alias. Run <code>sh target-check.sh</code> on the target before continuing in the host terminal.</p>
 <div class="snippet"><pre><code>python3 tools/dashboard.py build/workload benchmarks/qnx-x86_64/model.json runs/qnx-demo \
   --target tracevault-qnx --archive submission/video/qnx-delay.tv</code></pre></div>
 <p>Open <a href="http://127.0.0.1:8877">localhost:8877</a>, select <strong>Start capture</strong>, then <strong>Inject 2 ms delay</strong> after data begins streaming. When capture completes, select <strong>Triggers</strong> in the inspector and choose a raw event. Compare its duration, two sensor inputs and classifier probability.</p>

@@ -48,6 +48,14 @@ class VaultTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             vault.retain(self.events,self.db,self.model,'adaptive',1000)
         self.assertFalse(self.db.exists())
+    def test_metadata_checksum_and_source_gaps(self):
+        rows = [r for r in vault.read(self.events) if r[0] in (1,4,5)]
+        vault.retain(rows,self.db,self.model,'adaptive',100,expected=8)
+        with sqlite3.connect(self.db) as db:
+            self.assertEqual(list(db.execute('select * from gaps')),[(0,0),(2,3),(6,7)])
+            db.execute('update events set time_ns=time_ns+1 where id=4')
+        with self.assertRaisesRegex(ValueError,'checksum'):
+            list(vault.timeline(self.db))
     def test_inference(self):
         import re
         header = (Path(__file__).resolve().parents[1]/'src/weights.hpp').read_text()

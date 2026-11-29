@@ -1,19 +1,83 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TraceVault · Incident console</title>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TraceVault AI · Incident console</title>
 <style>
-*{box-sizing:border-box}body{margin:auto;padding:clamp(20px,6vw,80px);max-width:1100px;background:#111a21;color:#ecf3f1;font:16px system-ui,sans-serif}header,section{border-bottom:1px solid #43515b;padding:20px 0}h1{font-size:clamp(36px,6vw,72px);margin:10px 0}h2{font-size:20px}button,select,input{font:inherit}button,select{background:#b8eed7;color:#14221d;padding:9px 14px;margin:4px;border:0;border-radius:5px}button:disabled{opacity:.4}output,pre{color:#b8eed7}canvas{width:100%;height:150px;background:#17242c}input{width:100%}pre{white-space:pre-wrap}small{color:#b9c8ce}
-</style><header><small>TRACEVAULT AI / HOST WORKLOAD</small><h1>Incident console</h1><button id="start">Start capture</button><button id="inject" disabled>Inject 2 ms delay</button> <output id="phase">Connecting…</output></header>
-<section><h2>Inference latency</h2><canvas id="chart" width="1000" height="150" aria-label="Last 80 latency measurements"></canvas><small id="range"></small></section>
-<section><h2>Recorded evidence</h2><p id="summary">Start a capture to record an incident. Each run lasts about 15 seconds.</p><label>Inspect <select id="filter"><option>All events</option><option>Triggers</option><option>Raw</option><option>PC1</option><option>Lost</option></select></label><input id="cursor" type="range" min="0" max="0" value="0" aria-label="Recorded event"><pre id="detail"></pre></section>
+:root{color-scheme:dark;--ink:#181c19;--night:#171c19;--paper:#f0f1e7;--lime:#c4fc6a;--coral:#ff987c;--faint:#b1bbb2;--line:#424b43;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;font:16px "Instrument Sans",Helvetica,Arial,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink)}main,header>div,footer{max-width:1380px;margin:auto;padding-inline:clamp(18px,4.3vw,76px)}
+header{background:var(--night);color:var(--paper);border-bottom:1px solid var(--line)}header>div,.row,.actionbar{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header>div{height:60px}.brand{font-weight:750;letter-spacing:-.045em;font-size:22px;display:flex;gap:10px;align-items:center}.mark{width:25px;height:22px;background:repeating-linear-gradient(100deg,var(--lime) 0 4px,transparent 4px 8px);clip-path:polygon(0 30%,100% 0,82% 75%,2% 100%)}.mono,output,label,small,.source,th,td,button,select{font-family:var(--mono)}.source,small,label{font-size:12px}.intro{padding:32px 0 22px;display:flex;align-items:end;justify-content:space-between;gap:20px}h1,h2,h3,p{margin:0}h1{font-size:clamp(42px,5.4vw,78px);letter-spacing:-.075em;font-weight:620;line-height:.98}h2{font-size:22px;letter-spacing:-.04em}h3{font-size:17px}.intro p{margin-top:10px;font-size:15px;color:#485449}button,select{font-size:12px;font-weight:650;cursor:pointer;border:1px solid currentColor;border-radius:4px;padding:11px 15px}.primary{background:var(--ink);color:white}.secondary{background:transparent;color:var(--ink)}button:disabled{opacity:.44;cursor:default}button:active:enabled{transform:scale(.97)}button{transition:transform .12s ease-out,background .18s ease-out}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #258575;outline-offset:3px}
+.scope{background:var(--night);color:var(--paper);border-radius:8px;padding:22px clamp(16px,2.5vw,38px) 14px}.scope small{color:var(--faint)}.scope .row{align-items:baseline}.status{display:inline-flex;align-items:center;gap:8px;font:12px var(--mono);color:var(--lime)}.status:before{content:"";width:7px;height:7px;border-radius:100%;background:currentColor}.scope canvas{width:100%;height:170px;display:block;margin:8px 0 2px}.scopefoot{border-top:1px solid var(--line);padding-top:10px}.peak{font:clamp(26px,3.5vw,48px) var(--mono);color:var(--lime);letter-spacing:-.08em}.lower{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(250px,1fr);margin-top:24px;border-top:2px solid var(--ink)}.archive,.inspector{padding:18px 0}.inspector{padding-left:26px;border-left:1px solid #b5bcad}.archive{padding-right:26px}.strip{width:100%;height:36px;display:block;margin:18px 0 8px;cursor:crosshair;border:1px solid #899185}.legend{display:flex;flex-wrap:wrap;gap:16px;font:12px var(--mono)}.key:before{content:"";display:inline-block;width:9px;height:9px;background:var(--key);margin-right:5px}.hint{color:#435043;line-height:1.5;margin-top:9px}#cursor{width:100%;accent-color:#285e49;cursor:ew-resize}select{background:transparent;color:var(--ink);border-color:#8e998c;padding:5px;max-width:135px;color-scheme:light}#detail{font:14px/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;min-height:70px;margin:12px 0}.actionbar{justify-content:flex-start;flex-wrap:wrap}.compare{border-top:1px solid #9fa79a;margin:10px 0 26px;padding-top:14px}summary{cursor:pointer;font-weight:650}table{border-collapse:collapse;width:100%;margin:12px 0}td,th{text-align:left;font-size:12px;padding:8px 4px;border-bottom:1px solid #c7cebe}footer{font:12px var(--mono);padding-bottom:22px}.source{color:#d2d9cd}#phase{text-transform:capitalize}
+@media(max-width:750px){.intro{align-items:start;flex-direction:column}.lower{grid-template-columns:1fr}.inspector{padding-left:0;border-left:0;border-top:1px solid #b5bcad}.archive{padding-right:0}.scope canvas{height:150px}.source{font-size:10px}.scopefoot{flex-wrap:wrap}.intro{padding-top:24px}.actionbar{gap:8px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body><header><div><span class="brand"><i class="mark"></i>TraceVault AI</span><span class="source">Inference observability / host</span></div></header>
+<main><div class="intro"><div><h1>Incident console</h1><p>Find the latency spike. Inspect the evidence it left behind.</p></div><div class="actionbar"><button class="secondary" id="exampleButton">Recorded example</button><button class="primary" id="start">Start capture</button><button class="secondary" id="inject" disabled>Inject 2 ms delay</button></div></div>
+<section class="scope"><div class="row"><div><small>Inference latency</small><div class="peak" id="peak">—</div></div><span class="status"><output id="phase" aria-live="polite">Connecting</output></span></div>
+<canvas id="chart" aria-label="Measured inference durations, scaled linearly to the visible peak"></canvas><div class="row scopefoot"><small id="range"></small><small id="origin"></small></div></section>
+<div class="lower"><section class="archive"><div class="row"><h2>Evidence timeline</h2><small id="count"></small></div>
+<canvas id="strip" class="strip" aria-label="Event fidelity across the capture. Use the range control to inspect individual events."></canvas><div class="legend" id="summary"></div><p class="hint" id="gaps"></p>
+</section><section class="inspector"><div class="row"><h2>Event inspector</h2><label><select aria-label="Filter records" id="filter"><option>All events</option><option>Triggers</option><option>Raw</option><option>PC1</option><option>Lost</option></select></label></div>
+<pre id="detail"></pre><input id="cursor" type="range" min="0" max="0" value="0" aria-label="Recorded event"></section></div>
+<details class="compare"><summary>Compare incident recall across policies</summary><p class="hint">Calibrated host captures · 3,200 payload bytes · 33 expected raw records per fault</p><table><thead><tr><th>Policy</th><th>Delay</th><th>Compute</th><th>Drift</th></tr></thead><tbody id="results"></tbody></table></details></main><footer id="message" role="status"></footer>
 <script>
-const el=id=>document.getElementById(id);let archive=[],selected=[];
-function inspect(){let r=selected[+el('cursor').value];el('detail').textContent=r?('Event '+r[0]+' · '+r[1]+' ns since start\n'+({raw:'Raw duration (ns), x, y, probability',pc1:'Reconstructed x, y',lost:'Payload unavailable'}[r[3]])+'\n'+r[4].join('  ')):''}
-function select(){let f=el('filter').value;selected=archive.filter(r=>f==='All events'||(f==='Triggers'?r[2]:r[3]===f.toLowerCase()));el('cursor').max=Math.max(0,selected.length-1);inspect()}
-el('cursor').oninput=inspect;el('filter').onchange=select;
-async function act(path){let r=await fetch(path,{method:'POST'});if(!r.ok)el('phase').textContent='Action unavailable'}
-el('start').onclick=()=>act('/start');el('inject').onclick=()=>act('/inject');
-async function poll(){try{let s=await (await fetch('/state')).json();el('phase').textContent=s.error&&s.phase==='failed'?s.error:s.phase;
-el('start').disabled=!['complete','idle','failed'].includes(s.phase);el('inject').disabled=s.phase!=='recording';
-let ctx=el('chart').getContext('2d');ctx.clearRect(0,0,1000,150);let peak=Math.max(1,...s.rows.map(r=>r[1]));ctx.fillStyle='#a2e6cd';s.rows.forEach((r,i)=>ctx.fillRect(i*12.5,150-145*r[1]/peak,10,145*r[1]/peak));el('range').textContent=s.rows.length?'Latest event '+s.rows.at(-1)[0]+' · visible peak '+(peak/1000).toFixed(1)+' µs':'';
-if(s.archive.length!==archive.length||s.session!==window.session){archive=s.archive;window.session=s.session;select();if(archive.length)el('summary').textContent=['raw','pc1','lost'].map(t=>archive.filter(r=>r[3]===t).length+' '+t).join('  /  ');else el('summary').textContent='Waiting for a completed capture.'}}
-catch{el('phase').textContent='Disconnected';el('inject').disabled=el('start').disabled=true}finally{setTimeout(poll,350)}}poll();
-</script></html>
+const $=id=>document.getElementById(id);
+const tiers={raw:['#315b43','Raw'],pc1:['#acd174','PC1'],lost:['#c4c6ba','Lost']};
+let archive=[],selection=[],points=[],session=null,example=null,current=null,showExample=false;
+function context(canvas){
+ const w=canvas.clientWidth,h=canvas.clientHeight,d=window.devicePixelRatio||1;
+ canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);
+ const ctx=canvas.getContext('2d');ctx.scale(d,d);return {ctx,w,h};
+}
+function plot(){
+ const {ctx,w,h}=context($('chart'));
+ for(let i=0;i<5;i++){ctx.strokeStyle='#364238';ctx.beginPath();ctx.moveTo(0,6+(h-12)*i/4);ctx.lineTo(w,6+(h-12)*i/4);ctx.stroke()}
+ const peak=Math.max(1,...points.map(r=>r[1]));
+ if(!points.length){$('peak').textContent='—';return}
+ $('peak').textContent=peak>=1e6?(peak/1e6).toFixed(2)+' ms':(peak/1000).toFixed(2)+' µs';
+ const first=points[0][0],span=Math.max(1,points.at(-1)[0]-first);
+ ctx.strokeStyle='#c4fc6a';ctx.lineWidth=1.8;ctx.beginPath();
+ points.forEach(([id,ns],i)=>{const x=(id-first)/span*(w-2)+1,y=h-7-ns/peak*(h-18);
+ if(!i||id!==points[i-1][0]+1)ctx.moveTo(x,y);else ctx.lineTo(x,y)});ctx.stroke();
+ $('range').textContent='Visible peak · events '+first+'–'+points.at(-1)[0];
+}
+function paintStrip(){
+ const {ctx,w,h}=context($('strip'));ctx.fillStyle='#e1e4d8';ctx.fillRect(0,0,w,h);
+ if(!archive.length)return;
+ const span=Math.max(archive.at(-1)[0]+1,current?.expected||0);
+ for(const r of archive){ctx.fillStyle=tiers[r[3]][0];ctx.fillRect(r[0]*w/span,0,Math.max(1,w/span),h);if(r[2]){ctx.fillStyle='#151d16';ctx.fillRect(r[0]*w/span,0,Math.max(1,w/span),5)}}
+ const r=selection[+$('cursor').value];if(r){ctx.fillStyle='#ef693c';ctx.fillRect(r[0]*w/span-1,0,3,h)}
+}
+function inspect(){
+ const r=selection[+$('cursor').value];
+ $('detail').textContent=!r?'No matching archived events.':('Event '+r[0]+'   ·   '+(r[1]/1e6).toFixed(2)+' ms since start\n'+
+ (r[3]==='raw'?'Raw duration '+(r[4][0]/1e6).toFixed(4)+' ms\nInput ('+r[4][1].toFixed(3)+', '+r[4][2].toFixed(3)+')   p = '+r[4][3].toFixed(4):
+ r[3]==='pc1'?'PC1 reconstructed input\n('+r[4][0].toFixed(3)+', '+r[4][1].toFixed(3)+')':'Payload discarded'));
+ paintStrip();
+}
+function filter(focusPeak=false){
+ const f=$('filter').value;
+ selection=archive.filter(r=>f==='All events'||(f==='Triggers'?r[2]:r[3]===f.toLowerCase()));
+ $('cursor').max=Math.max(0,selection.length-1);$('cursor').disabled=!selection.length;
+ let index=0;if(focusPeak)selection.forEach((r,i)=>{if(r[3]==='raw'&&(selection[index][3]!=='raw'||r[4][0]>selection[index][4][0]))index=i});
+ $('cursor').value=index;inspect();
+}
+function render(s){
+ current=s;points=s.rows;plot();$('phase').textContent=s.phase==='example'?'Recorded example':s.phase;
+ $('origin').textContent=s.phase==='example'?'Host benchmark / seed 41':'Local C++ producer';
+ $('start').disabled=!['idle','complete','failed','example'].includes(s.phase);$('inject').disabled=s.phase!=='recording';
+ if(s.phase==='failed')$('message').textContent=s.error;
+ if(s.session!==session||s.archive.length!==archive.length){
+ session=s.session;archive=s.archive;$('count').textContent=archive.length.toLocaleString()+' records';
+ $('summary').replaceChildren(...Object.entries(tiers).map(([key,[color,label]])=>{let e=document.createElement('span');e.className='key';e.style.setProperty('--key',color);e.textContent=label+' '+archive.filter(r=>r[3]===key).length;return e}));
+ $('gaps').textContent=archive.length?'Source gaps: '+((s.gaps||[]).map(([a,b])=>a+'–'+b).join(', ')||'none'):'Recording evidence for inspection…';filter(true)}
+}
+$('filter').onchange=()=>filter(true);$('cursor').oninput=inspect;
+$('strip').onclick=e=>{if(!archive.length)return;const seq=Math.floor(e.offsetX/$('strip').clientWidth*Math.max(archive.at(-1)[0]+1,current?.expected||0));$('filter').value='All events';filter();const i=archive.findIndex(r=>r[0]>=seq);$('cursor').value=i<0?archive.length-1:i;inspect()};
+async function act(path){showExample=false;try{const r=await fetch(path,{method:'POST'});$('message').textContent=r.ok?(path==='/inject'?'Delay requested for the next five iterations.':'Capture started.'):'Action unavailable. Refresh the connection.'}catch{$('message').textContent='Connection lost.'}}
+$('start').onclick=()=>act('/start');$('inject').onclick=()=>act('/inject');
+$('exampleButton').onclick=()=>{showExample=true};
+window.onresize=()=>{plot();paintStrip()};
+async function poll(){try{const s=await(await fetch('/state')).json();const preview=s.phase==='idle'||showExample;if(preview)example??=await(await fetch('/example')).json();render(preview?example:s);$('exampleButton').disabled=preview||['recording','starting'].includes(s.phase)}
+catch{$('phase').textContent='Disconnected';$('inject').disabled=$('start').disabled=true}finally{setTimeout(poll,350)}}
+fetch('/comparison').then(r=>r.json()).then(rows=>{for(const row of rows){const tr=$('results').insertRow();for(const v of row)tr.insertCell().textContent=v}}).catch(()=>{$('results').textContent='Benchmark unavailable.'});
+poll();
+</script></body></html>

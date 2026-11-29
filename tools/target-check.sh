@@ -23,5 +23,11 @@ chid=$(sed -n 's/^server pid=[0-9]* chid=\([0-9]*\)$/\1/p' "$work/endpoint")
 wait "$receiver"
 trap - EXIT
 cmp "$work/sent.csv" "$work/received.csv"
+# Smoke projection parameters for validation of the binary and feature schema.
+./project 0 0 1 1 1 0.5 < "$work/received.csv" > "$work/projection.csv"
+test "$(wc -l < "$work/projection.csv")" -eq "$(wc -l < "$work/received.csv")"
 wc -l "$work/received.csv"
+./archive capture "$work/incident.tv" 12000 400 adaptive 0 0 1 1 1 0.5 500000 < "$work/received.csv"
+./archive inspect "$work/incident.tv" > "$work/verified.csv"
+test "$(wc -c < "$work/incident.tv")" -le 12000
 echo "Target evidence directory: $work"

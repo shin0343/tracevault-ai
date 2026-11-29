@@ -15,23 +15,27 @@ import zlib
 COLUMNS = 'id time_ns latency_ns x y probability'.split()
 RAW = struct.Struct('<Qddd')  # duration, sensor channels, prediction
 PC = struct.Struct('<f')
-POLICIES = ('raw', 'sample', 'ring', 'anomaly', 'adaptive')
+POLICIES = ('raw', 'sample', 'ring', 'anomaly', 'adaptive', 'combined-ring')
 
 
 def read(path):
     with open(path) as f:
-        rows = csv.DictReader(f)
-        if rows.fieldnames != COLUMNS:
-            raise ValueError('unsupported event schema')
-        last_id = last_time = -1
-        for r in rows:
-            seq, time, latency = (int(r[k]) for k in COLUMNS[:3])
-            x, y, p = (float(r[k]) for k in COLUMNS[3:])
-            if (seq <= last_id or time < last_time or min(time, latency) < 0
-                    or not all(map(math.isfinite, (x,y,p))) or not 0 <= p <= 1):
-                raise ValueError('invalid event')
-            last_id, last_time = seq, time
-            yield seq, time, latency, x, y, p
+        yield from decode(f)
+
+
+def decode(lines):
+    rows = csv.DictReader(lines)
+    if rows.fieldnames != COLUMNS:
+        raise ValueError('unsupported event schema')
+    last_id = last_time = -1
+    for r in rows:
+        seq, time, latency = (int(r[k]) for k in COLUMNS[:3])
+        x, y, p = (float(r[k]) for k in COLUMNS[3:])
+        if (seq <= last_id or time < last_time or min(time, latency) < 0
+                or not all(map(math.isfinite, (x,y,p))) or not 0 <= p <= 1):
+            raise ValueError('invalid event')
+        last_id, last_time = seq, time
+        yield seq, time, latency, x, y, p
 
 
 def fit(train, calibration):
@@ -61,7 +65,12 @@ def reconstruct(pc, m):
     return m['mx']+z*m['sx'], m['my']+z*m['sign']*m['sy']
 
 
-def retain(source, output, model, policy, budget):
+def checksum(seq, timestamp, trigger, tier, payload):
+    header = struct.pack('<QQB', seq, timestamp, int(trigger))
+    return zlib.crc32(header + tier.encode('ascii') + payload)
+
+
+def retain(source, output, model, policy, budget, expected=None):
     if budget < 0 or policy not in POLICIES or model['version'] != 1 or model['features'] != ['x','y']:
         raise ValueError('invalid retention configuration')
     # Exclusive creation protects existing recordings, including during retries.
@@ -75,6 +84,9 @@ def retain(source, output, model, policy, budget):
             db.execute('BEGIN')
             db.execute('create table run(model text, policy text, budget integer, used integer)')
             db.execute('create table events(id integer primary key, time_ns integer, trigger integer, tier text, payload blob, crc integer)')
+            db.execute('pragma user_version=2')
+            db.execute('create table gaps(first_id integer, last_id integer)')
+            next_id = 0
             used = routine = 0
             pending = deque()
             last_trigger = -100
@@ -95,11 +107,15 @@ def retain(source, output, model, policy, budget):
                 if not protect:
                     routine += len(payload)
                 db.execute('insert into events values(?,?,?,?,?,?)',
-                           (seq,row[1],int(trigger),tier,payload,zlib.crc32(payload)))
-            for row in read(source):
+                           (seq,row[1],int(trigger),tier,payload,checksum(seq,row[1],trigger,tier,payload)))
+            records = read(source) if isinstance(source, (str,Path)) else source
+            for row in records:
+                if next_id < row[0]:
+                    db.execute('insert into gaps values(?,?)',(next_id,row[0]-1))
+                next_id = row[0]+1
                 pc, score = project(row, model)
-                trigger = row[2] > model['latency_limit_ns'] or (policy in ('adaptive','anomaly') and score > model['limit'])
-                context = policy in ('adaptive','ring')
+                trigger = row[2] > model['latency_limit_ns'] or (policy in ('adaptive','anomaly','combined-ring') and score > model['limit'])
+                context = policy in ('adaptive','ring','combined-ring')
                 if trigger:
                     last_trigger = row[0]
                     if context:
@@ -109,6 +125,11 @@ def retain(source, output, model, policy, budget):
                 pending.append([row,pc,trigger,protect])
                 if len(pending)>3:
                     save(pending.popleft())
+            if expected is not None:
+                if expected < next_id:
+                    raise ValueError('producer count smaller than observed sequence')
+                if next_id < expected:
+                    db.execute('insert into gaps values(?,?)',(next_id,expected-1))
             for item in pending:
                 save(item)
             db.execute('insert into run values(?,?,?,?)',(json.dumps(model),policy,budget,used))
@@ -121,9 +142,11 @@ def retain(source, output, model, policy, budget):
 
 def timeline(path):
     with sqlite3.connect(Path(path).resolve().as_uri()+'?mode=ro', uri=True) as db:
+        version, = db.execute('pragma user_version').fetchone()
         model = json.loads(db.execute('select model from run').fetchone()[0])
         for seq,time,trigger,tier,blob,crc in db.execute('select * from events order by id'):
-            if zlib.crc32(blob) != crc:
+            actual = checksum(seq,time,trigger,tier,blob) if version == 2 else zlib.crc32(blob)
+            if actual != crc:
                 raise ValueError(f'checksum mismatch at {seq}')
             values = RAW.unpack(blob) if tier == 'raw' else (
                 reconstruct(PC.unpack(blob)[0],model) if tier == 'pc1' else ())
@@ -141,12 +164,18 @@ if __name__ == '__main__':
         store.add_argument(arg)
     store.add_argument('policy',choices=POLICIES)
     store.add_argument('budget',type=int)
+    store.add_argument('--expected',type=int,help='total generated event count including source drops')
+    sub.add_parser('gaps').add_argument('db')
     sub.add_parser('inspect').add_argument('db')
     args = parser.parse_args()
     if args.cmd == 'fit':
         print(json.dumps(fit(args.train,args.calibration),indent=2))
     elif args.cmd == 'retain':
-        retain(args.capture,args.db,json.loads(Path(args.model).read_text()),args.policy,args.budget)
+        retain(args.capture,args.db,json.loads(Path(args.model).read_text()),args.policy,args.budget,args.expected)
+    elif args.cmd == 'gaps':
+        with sqlite3.connect(Path(args.db).resolve().as_uri()+'?mode=ro', uri=True) as db:
+            for first,last in db.execute('select * from gaps order by first_id'):
+                print(json.dumps(dict(first_id=first,last_id=last)))
     else:
         for event in timeline(args.db):
             print(json.dumps(event))

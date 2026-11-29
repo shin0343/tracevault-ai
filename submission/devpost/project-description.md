@@ -12,6 +12,10 @@ In the live console, inject a delay into the running QNX workload and inspect th
 
 At the same 3,200-byte complete archive cap on QNX 8.0.0 x86-64 in QEMU, the matched ring kept 99 of 99 raw context events over nine fault runs. A 25% routine allocation kept those 99 events and 270 PC1 records. A 50% routine allocation kept 71 raw context events and 549 PC1 records. The 25% ceiling is an opt-in configuration. Capture increased median inference-path p99 from 9.006 to 10.007 microseconds across five emulated pairs. The 5% goal remains open, along with physical-device timing.
 
+## Try it in your browser
+
+[Open the interactive QNX demo](https://tracevault-ai.pages.dev/) to inspect a recorded delay, replay the prediction from its raw inputs, and compare the measured archive policies.
+
 ## Reproduce it
 
 [Open the hands-on Codelab](https://shin0343.github.io/tracevault-ai/codelab/) to build, capture and replay. [Target build and test instructions](https://github.com/shin0343/tracevault-ai/blob/v1.0.0-rc1/docs/qnx/QNX_EVIDENCE.md) cover the SDK, target check and trace. The [evaluation report](https://github.com/shin0343/tracevault-ai/blob/v1.0.0-rc1/docs/evaluation/QNX_REPORT.md) links the raw data, seeds and policy details.

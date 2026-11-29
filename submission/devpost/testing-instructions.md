@@ -1,5 +1,7 @@
 # Testing TraceVault
 
+Open the [interactive QNX demo](https://tracevault-ai.pages.dev/), select the peak and click **Replay prediction** to verify the recorded prediction. The browser demo uses the checked-in QNX capture.
+
 Use the root README for the host build and UI. Use `docs/qnx/QNX_EVIDENCE.md` to cross-build and run on QNX 8.0.0 x86-64. The verified setup used QCC 12.2.0 and QEMU 11.1.3 with an SDK-generated image.
 
 1. Deploy the binaries and run `sh target-check.sh`. Expect 400 observations with byte-identical native IPC transfer, then a verified archive.

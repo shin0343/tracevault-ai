@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A hands-on TraceVault AI tutorial for recording and replaying inference evidence on QNX 8.">
+<title>Recover an inference incident on QNX 8 · TraceVault AI Codelab</title>
+<style>
+:root{color-scheme:light;--paper:#f2f3e9;--ink:#161e19;--muted:#4c594d;--line:#bec6b9;--lime:#dbfc81}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.62 system-ui,sans-serif}
+a{color:inherit;text-underline-offset:.2em}a:hover{color:#315923}:focus-visible{outline:3px solid #487321;outline-offset:4px}
+header,main,footer{max-width:1080px;margin:auto;padding-inline:clamp(18px,5vw,52px)}header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding-block:22px;border-bottom:1px solid var(--line);font-weight:650}
+.hero{padding-block:clamp(34px,7vw,76px);display:grid;grid-template-columns:1.45fr 1fr;gap:36px;align-items:center}
+h1,h2{line-height:1.03;letter-spacing:-.045em;margin:0 0 .55em}h1{font-size:clamp(44px,6.8vw,82px)}h2{font-size:clamp(29px,4vw,46px)}
+p{margin:.5em 0 1em}.meta,.step,.note{color:var(--muted);font-size:.94rem}.meta,.step{font-family:ui-monospace,monospace;font-weight:650;letter-spacing:.035em}
+figure{margin:0}img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:10px}figcaption{font-size:.82rem;color:var(--muted);margin-top:8px}
+nav{display:flex;flex-wrap:wrap;gap:8px 22px;border-block:1px solid var(--line);padding-block:14px}
+section{max-width:900px;padding-block:40px;border-bottom:1px solid var(--line);scroll-margin-top:16px}
+.snippet{position:relative;color:#eef4e8;background:#19221c;border-radius:8px;margin:16px 0 20px}
+pre{margin:0;padding:20px;overflow:auto;font:14px/1.65 ui-monospace,monospace;tab-size:2}
+button{appearance:none;border:1px solid #738275;border-radius:5px;padding:4px 10px;color:#e7f3e0;background:#25382a;font:inherit;cursor:pointer}
+.snippet button{margin:12px 0 0 14px}button:hover{background:#3a513b}p code{font-size:.9em;overflow-wrap:anywhere}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums;min-width:460px}th,td{padding:11px 12px;border-bottom:1px solid var(--line)}tbody tr:nth-child(2){background:var(--lime)}
+footer{padding-block:28px;font-size:.9rem}
+@media(max-width:720px){.hero{grid-template-columns:1fr}.hero figure{max-width:490px}pre{font-size:12px}}
+</style>
+</head>
+<body>
+<header><span>TraceVault AI / Codelab</span><a href="https://github.com/shin0343/tracevault-ai">Source repository ↗</a></header>
+<main>
+<div class="hero">
+  <div><p class="meta">QNX 8 · INFERENCE TELEMETRY</p><h1>Recover an inference incident.</h1><p>Inject a fault, inspect the original sensor readings, and reproduce a prediction under a 3,200-byte archive budget.</p></div>
+  <figure><img src="https://raw.githubusercontent.com/shin0343/tracevault-ai/v1.0.0-rc1/submission/video/qnx-console.png" width="1100" height="840" alt="TraceVault timeline with a 3.24 millisecond peak and retained events on QNX"><figcaption>Recorded on the QNX 8 x86-64 QEMU target.</figcaption></figure>
+</div>
+<nav aria-label="Tutorial steps"><a href="#build">1. Prepare</a><a href="#replay">2. Capture and replay</a><a href="#target">3. Run on QNX</a><a href="#compare">4. Compare policies</a></nav>
+<section id="build">
+<p class="step">01 / PREPARE</p><h2>Build the host tools</h2>
+<p>Install Git, CMake 3.16 or newer, a C++20 compiler, and Python 3.9 or newer with SQLite. Start with the tagged release candidate. The first two steps use the host and can run before you install QNX.</p>
+<div class="snippet"><pre><code>git clone --branch v1.0.0-rc1 https://github.com/shin0343/tracevault-ai.git
+cd tracevault-ai
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --parallel
+ctest --test-dir build --output-on-failure</code></pre></div>
+<p>Check that the four host tests pass. Keep this terminal open for the next step.</p>
+</section>
+<section id="replay">
+<p class="step">02 / CAPTURE AND REPLAY</p><h2>Open the incident window</h2>
+<p>Fit a PCA model on normal observations from two separate seeds. The third seed introduces a five-sample drift into the second sensor channel.</p>
+<div class="snippet"><pre><code>mkdir -p runs
+lab=$(mktemp -d runs/codelab.XXXXXX)
+build/workload 400 11 normal capture &gt; "$lab/train.csv"
+build/workload 400 22 normal capture &gt; "$lab/cal.csv"
+python3 tools/vault.py fit "$lab/train.csv" "$lab/cal.csv" &gt; "$lab/model.json"
+build/workload 400 41 drift capture &gt; "$lab/drift.csv"
+python3 tools/vault.py retain "$lab/drift.csv" "$lab/trace.db" "$lab/model.json" adaptive 3200
+python3 tools/vault.py inspect "$lab/trace.db" --first-id 197 --last-id 207
+python3 tools/replay.py "$lab/trace.db" 197 207</code></pre></div>
+<p>Inspect a <strong>raw</strong> row for the original two inputs and probability. A <strong>PC1</strong> row stores one coefficient for approximate reconstruction. A <strong>lost</strong> row retains catalog metadata. Replay reports the prediction difference for raw observations. The 3,200-byte limit in this step covers the payload. The standalone QNX archive uses a complete-file limit.</p>
+</section>
+<section id="target">
+<p class="step">03 / RUN ON QNX</p><h2>Inject a delay on the target</h2>
+<p>Follow the <a href="https://github.com/shin0343/tracevault-ai/blob/v1.0.0-rc1/docs/qnx/QNX_EVIDENCE.md">QNX target guide</a> to install the licensed QNX SDP 8, cross-compile, boot the image, copy the binaries and configure the <code>tracevault-qnx</code> SSH alias. Run <code>sh target-check.sh</code> on the target before continuing in the host terminal.</p>
+<div class="snippet"><pre><code>python3 tools/dashboard.py build/workload benchmarks/qnx-x86_64/model.json runs/qnx-demo \
+  --target tracevault-qnx --archive submission/video/qnx-delay.tv</code></pre></div>
+<p>Open <a href="http://127.0.0.1:8877">localhost:8877</a>, select <strong>Start capture</strong>, then <strong>Inject 2 ms delay</strong> after data begins streaming. When capture completes, select <strong>Triggers</strong> in the inspector and choose a raw event. Compare its duration, two sensor inputs and classifier probability.</p>
+</section>
+<section id="compare">
+<p class="step">04 / COMPARE POLICIES</p><h2>Spend the same 3,200 bytes</h2>
+<p>Run this benchmark with a fresh output directory. Update the compiler label if your QNX toolchain differs.</p>
+<div class="snippet"><pre><code>python3 tools/qnx-evaluate.py tracevault-qnx runs/qnx-codelab \
+  --compiler 'QCC 12.2.0 gcc_ntox86_64' --seed 51 52 53 --reserve-ablation --skip-latency</code></pre></div>
+<p>Open <code>runs/qnx-codelab/physical.csv</code> and filter <code>cap_bytes</code> to 3,200 and <code>fault</code> to delay, compute and drift. For each policy, add the raw context and routine PC1 counts over the nine fault runs. Check that every archive fits.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Reference measurements">
+<table><thead><tr><th scope="col">Policy</th><th scope="col">Raw context</th><th scope="col">Routine PC1</th></tr></thead>
+<tbody><tr><td>Matched ring</td><td>99 / 99</td><td>0</td></tr><tr><td>Adaptive · 25% routine ceiling</td><td>99 / 99</td><td>270</td></tr><tr><td>Adaptive · 50% routine ceiling</td><td>71 / 99</td><td>549</td></tr></tbody></table></div>
+<p class="note">These <a href="https://github.com/shin0343/tracevault-ai/blob/v1.0.0-rc1/benchmarks/qnx-x86_64-reserve/physical.csv">reference results</a> came from QNX 8 x86-64 in QEMU. Timing thresholds can change on another system. See the <a href="https://github.com/shin0343/tracevault-ai/blob/v1.0.0-rc1/docs/evaluation/QNX_REPORT.md">full evaluation</a> for this experiment and the measured capture overhead.</p>
+</section>
+</main>
+<footer>TraceVault AI · <a href="https://github.com/shin0343/tracevault-ai/blob/v1.0.0-rc1/LICENSE">MIT license</a></footer>
+<script>
+if (navigator.clipboard) {
+  for (const snippet of document.querySelectorAll(".snippet")) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "Copy commands";
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(snippet.querySelector("code").textContent);
+        button.textContent = "Copied";
+      } catch {
+        button.textContent = "Select text to copy";
+      }
+    });
+    snippet.prepend(button);
+  }
+}
+</script>
+</body>
+</html>

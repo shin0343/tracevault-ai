@@ -1,0 +1,1 @@
+Inspect inference incidents under a telemetry payload budget. Preserve original sensor readings around faults and show developers where evidence was lost.

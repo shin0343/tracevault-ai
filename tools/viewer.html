@@ -36,7 +36,7 @@ function plot(){
  const first=points[0][0],span=Math.max(1,points.at(-1)[0]-first);
  ctx.strokeStyle='#c4fc6a';ctx.lineWidth=1.8;ctx.beginPath();
  points.forEach(([id,ns],i)=>{const x=(id-first)/span*(w-2)+1,y=h-7-ns/peak*(h-18);
- if(!i||id!==points[i-1][0]+1)ctx.moveTo(x,y);else ctx.lineTo(x,y)});ctx.stroke();
+ if(!i||id!==points[i-1][0]+1){ctx.moveTo(x,y);ctx.fillStyle='#c4fc6a';ctx.fillRect(x-1,y-1,2,2)}else ctx.lineTo(x,y)});ctx.stroke();
  $('range').textContent='Visible peak · events '+first+'–'+points.at(-1)[0];
 }
 function paintStrip(){
@@ -62,13 +62,13 @@ function filter(focusPeak=false){
 }
 function render(s){
  current=s;points=s.rows;plot();$('phase').textContent=s.phase==='example'?'Recorded example':s.phase;
- $('origin').textContent=s.phase==='example'?'Host benchmark / seed 41':'Local C++ producer';
- $('start').disabled=!['idle','complete','failed','example'].includes(s.phase);$('inject').disabled=s.phase!=='recording';
+ $('origin').textContent=s.phase==='imported'?'Verified archive / '+s.session:s.phase==='example'?'Host benchmark / seed 41':'Local C++ producer';
+ $('start').disabled=!['idle','complete','failed','example','imported'].includes(s.phase);$('inject').disabled=s.phase!=='recording';
  if(s.phase==='failed')$('message').textContent=s.error;
  if(s.session!==session||s.archive.length!==archive.length){
  session=s.session;archive=s.archive;$('count').textContent=archive.length.toLocaleString()+' records';
- $('summary').replaceChildren(...Object.entries(tiers).map(([key,[color,label]])=>{let e=document.createElement('span');e.className='key';e.style.setProperty('--key',color);e.textContent=label+' '+archive.filter(r=>r[3]===key).length;return e}));
- $('gaps').textContent=archive.length?'Source gaps: '+((s.gaps||[]).map(([a,b])=>a+'–'+b).join(', ')||'none'):'Recording evidence for inspection…';filter(true)}
+ $('summary').replaceChildren(...Object.entries(tiers).map(([key,[color,label]])=>{let e=document.createElement('span');e.className='key';e.style.setProperty('--key',color);e.textContent=label+' '+(key==='lost' && s.phase==='imported'?s.discarded:archive.filter(r=>r[3]===key).length);return e}));
+ $('gaps').textContent=s.phase==='imported'?'Source loss: '+s.missing+' events · durations shown for raw records only':archive.length?'Source gaps: '+((s.gaps||[]).map(([a,b])=>a+'–'+b).join(', ')||'none'):'Recording evidence for inspection…';filter(true)}
 }
 $('filter').onchange=()=>filter(true);$('cursor').oninput=inspect;
 $('strip').onclick=e=>{if(!archive.length)return;const seq=Math.floor(e.offsetX/$('strip').clientWidth*Math.max(archive.at(-1)[0]+1,current?.expected||0));$('filter').value='All events';filter();const i=archive.findIndex(r=>r[0]>=seq);$('cursor').value=i<0?archive.length-1:i;inspect()};

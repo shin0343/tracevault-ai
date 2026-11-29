@@ -1,0 +1,22 @@
+# TraceVault AI
+
+Preserve the sensor readings around an inference failure within a telemetry payload budget. A C++ producer executes a trained logistic classifier. A host tool fits PCA on a separate normal capture and decides which events retain their original inputs. A developer can inspect the saved timeline and replay a prediction.
+
+![Measured host incident and its retained evidence](submission/video/host-example.png)
+
+## Try the host demo
+
+Requires CMake 3.16+, a C++20 compiler, POSIX threads and Python 3.9+ with SQLite.
+
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --parallel
+ctest --test-dir build --output-on-failure
+python3 tools/dashboard.py build/workload benchmarks/live/model.json runs/demo
+```
+
+Open http://127.0.0.1:8877, start a capture, then inject a delay. The panel plots measured latencies. After the 1,500th event, inspect trigger records and compare raw, reconstructed and missing payloads. Each live session streams into a SQLite snapshot under runs/demo. Model thresholds in this quickstart were learned on a Mac; calibrate on the target before using them for diagnosis.
+
+[Command-line codelab](docs/codelab/README.md) · [Host benchmark](docs/evaluation/CLAIM_LEDGER.md) · [QNX build and target check](docs/qnx/QNX_EVIDENCE.md) · [Phase status](docs/STATUS.md)
+
+To inspect a native recording, use the same dashboard command with --archive followed by the returned .tv path. For a comparison with complete file-length ceilings, run tools/archive_benchmark.py against build/archive. The [21-second host recording](submission/video/host-demo.webm) shows the current live demo.

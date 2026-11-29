@@ -70,3 +70,9 @@ Host Developer Tool
 아키텍처 선택의 근거는 ADR에 기록하라.
 
 ---
+
+## Implemented paths
+
+The producer publishes to a fixed SPSC queue. Its worker serializes v1 CSV to stdout. A target pipeline can pass that stream through qnx_stream and into the C++ archive writer. The writer scores each observation and delays commitment by three records to retain pre-trigger context. Its byte budget includes the header, CRCs, original or projected records and closing summary. A reader returns the validated prefix when interrupted and exits with an error on incomplete input. The format currently supports little-endian IEEE-754 systems.
+
+On the host, dashboard.py starts the same workload, reads stdout incrementally and applies the Python policy into a SQLite snapshot. Web actions signal an actual producer process. Historical benchmark exports retain source CSV for auditing. The interactive live path only writes the SQLite snapshot. The SQLite payload ceiling, complete C++ file-length ceiling, and filesystem allocation in blocks are three distinct quantities.

@@ -10,13 +10,16 @@ import subprocess
 import tempfile
 import threading
 import vault
+import import_archive
 
 parser = argparse.ArgumentParser()
 parser.add_argument('binary',type=Path)
 parser.add_argument('model',type=Path)
 parser.add_argument('out',type=Path)
 parser.add_argument('--port',type=int,default=8877)
+parser.add_argument('--archive',type=Path,help='open a native archive from the target as the initial recording')
 a = parser.parse_args()
+imported = import_archive.load(a.binary.resolve().with_name('archive'),a.archive) if a.archive else None
 model = json.loads(a.model.read_text())
 a.out.mkdir(exist_ok=True,parents=True)
 lock = threading.Lock()
@@ -80,7 +83,7 @@ class Handler(BaseHTTPRequestHandler):
         elif self.path=='/comparison':
             self.send(200,'application/json',json.dumps(comparison()).encode())
         elif self.path=='/example':
-            self.send(200,'application/json',Path(__file__).with_name('example.json').read_bytes())
+            self.send(200,'application/json',json.dumps(imported).encode() if imported else Path(__file__).with_name('example.json').read_bytes())
         elif self.path=='/state':
             with lock:
                 data=json.dumps(state).encode()

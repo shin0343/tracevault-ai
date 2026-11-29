@@ -1,0 +1,13 @@
+|Prior work|What it contributes|Testable distinction|
+|---|---|---|
+|[OpenTelemetry sampling](https://opentelemetry.io/docs/concepts/sampling/)|Trace-level sampling decisions can use an observed outcome.|Measure how many neighboring sensor records survive a delayed decision.|
+|[Hindsight, NSDI 2023](https://www.usenix.org/conference/nsdi23/presentation/zhang-lei)|Retrieves buffered evidence after detecting symptoms.|Include a retroactive ring baseline to isolate any incremental benefit of a learned trigger.|
+|[MCAP](https://mcap.dev/spec)|Timestamped pub/sub records with schemas and optional indexes.|A fair storage comparison must include metadata and indexes. No MCAP throughput comparison has been run.|
+|[SQLite atomic commit](https://sqlite.org/atomiccommit.html)|Transactional local storage and crash consistency.|TraceVault publishes a complete database snapshot after validation and commit. WAL would be relevant for live, concurrent readers.|
+
+## Comparison boundaries
+
+- [rosbag2](https://github.com/ros2/rosbag2) records and plays back ROS messages. [Foxglove](https://docs.foxglove.dev/docs) provides tools for inspecting robotics data. TraceVault's classifier replay checks numerical consistency on saved inputs. A comparison with a general robotics recorder would need shared message schemas, rates and a common disk ceiling.
+- [IncrementalPCA](https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.IncrementalPCA.html) and [Frequent Directions](https://arxiv.org/abs/1501.01711) address fitting or sketching larger matrices. Two standardized features here admit an analytic leading direction. The current detector uses squared residual energy and latency; it may miss anomalies moving along the leading direction. An additional score in the retained subspace would test this failure mode.
+- [Zstandard](https://github.com/facebook/zstd) is a lossless comparison candidate. File-level compression preserves exact observations when the compressed stream fits. Its achievable ratio depends on the original encoding and signal entropy. An equal-budget matched-trigger ring already tests one strong causal baseline; Zstandard and time-series-specific codecs remain external comparisons.
+- [vLLM](https://docs.vllm.ai/en/latest/design/metrics/), [DCGM](https://docs.nvidia.com/datacenter/dcgm/latest/) and the [Prometheus data model](https://prometheus.io/docs/concepts/data_model/) are integration points for a later server workload. Their counters and histograms have different sampling and time semantics from per-inference target measurements. No server metrics are imported in the hackathon prototype.

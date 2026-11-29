@@ -1,0 +1,3 @@
+- Built a C++20 inference telemetry recorder with a bounded 256-entry SPSC queue, priority reserve, per-record checksums and verified-prefix recovery after a killed writer.
+- Evaluated raw, triggered and PCA-based retention across 96 host comparisons with complete file-size ceilings. At 12,000 bytes, recovered all 99 predefined incident-context records and 2,070 additional routine coefficients across nine synthetic fault runs.
+- Implemented a live fault-injection console and a reproducible replay flow; cross-checked native projection and reconstruction against a separate Python implementation.

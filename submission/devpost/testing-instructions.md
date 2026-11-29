@@ -1,0 +1,1 @@
+From the repository root follow README.md to build, test and start the incident console, then docs/codelab/README.md to compare a drift incident against a ring baseline. Target build commands and the expected on-device checks are in docs/qnx/QNX_EVIDENCE.md.

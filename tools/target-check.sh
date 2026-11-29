@@ -18,7 +18,11 @@ until test -s "$work/endpoint"; do
 done
 pid=$(sed -n 's/^server pid=\([0-9]*\) chid=[0-9]*$/\1/p' "$work/endpoint")
 chid=$(sed -n 's/^server pid=[0-9]* chid=\([0-9]*\)$/\1/p' "$work/endpoint")
+./control 250 1000 > "$work/control-idle.csv"
+./control 250 1000 > "$work/control-with-workload.csv" &
+controller=$!
 ./workload 400 41 drift capture > "$work/sent.csv"
+wait "$controller"
 ./qnx_stream send "$pid" "$chid" < "$work/sent.csv"
 wait "$receiver"
 trap - EXIT

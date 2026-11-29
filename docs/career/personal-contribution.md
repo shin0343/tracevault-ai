@@ -1,0 +1,1 @@
+The project owner supplied the technical mission, acceptance criteria, competition strategy and UI references. Codex implemented and executed this repository's host prototype, tests, experiments and document drafts. The internal reviewer was an AI agent. Add the owner's personally performed target validation, design decisions and demo work to this record when completed.

@@ -43,5 +43,5 @@ with sync_playwright() as pw:
     page.wait_for_timeout(1500)
     video=page.video
     context.close()
-    video.path().replace(args.artifacts/'host-demo.webm')
+    Path(video.path()).replace(args.artifacts/'host-demo.webm')
     b.close()

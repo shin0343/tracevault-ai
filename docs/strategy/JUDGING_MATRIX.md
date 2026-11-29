@@ -93,3 +93,10 @@
 재현 가능한 CLI, SDK, 통합 예제 및 영어 Codelab을 제공한다.
 
 ---
+
+|Criterion|Evidence today|Demo scene|Highest remaining weakness|
+|---|---|---|---|
+|Technological implementation|src/queue.hpp, src/archive.cpp, tests/test_archive.py; bounded complete file size and interrupted writer test|Inspect checksum-validated records after capture|Run native IPC, trace and scheduling checks on the target|
+|Design|tools/viewer.html, tools/verify_demo.py, submission/video/host-demo.webm|Select a trigger and compare its exact inputs to a reconstructed observation|Verify the judge workflow against a physical or virtual QNX device|
+|Potential impact|benchmarks/calibrated/physical.csv, docs/codelab/README.md|Show explicit loss at a small budget|Synthetic classifier workload and no independent developer study|
+|Innovation & AI creativity|Matched-trigger ablation and projection parity test|Inspect drift invisible to the latency ring|Matched ring ties or beats adaptive on raw recall; quantify value of routine reconstruction|

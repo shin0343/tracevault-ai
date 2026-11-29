@@ -1,0 +1,27 @@
+{
+  "target": "QNX 8.0.0 2026/10/30-09:10:05EDT x86pcx86_64\nCPU:X86_64 Release:8.0.0  FreeMem:602MB/767MB BootTime:Nov 29 13:47:45 UTC 2026\nProcesses: 21, Threads: 113\nProcessor1: 686 AMD 686 F6M6S3 999MHz FPU \nProcessor2: 686 AMD 686 F6M6S3 999MHz FPU \n",
+  "workload_sha256": "63c4c6f86656621af49730114ac7cdcb63f68e8e8f70c5b26181a4f9f7ab7899",
+  "compiler": "QCC 12.2.0 gcc_ntox86_64",
+  "events": 400,
+  "train": 11,
+  "calibration": 22,
+  "holdout": [
+    51,
+    52,
+    53
+  ],
+  "scenarios": [
+    "normal",
+    "delay",
+    "compute",
+    "drift"
+  ],
+  "archive_caps_bytes": [
+    3200,
+    12000
+  ],
+  "latency": "p99 of target monotonic request generation through optional enqueue",
+  "host_elapsed_s": "SSH round trip including target operation and capture delivery",
+  "truth": "five injected samples and three context samples on either side",
+  "max_prediction_absolute_error": 2.220446049250313e-16
+}

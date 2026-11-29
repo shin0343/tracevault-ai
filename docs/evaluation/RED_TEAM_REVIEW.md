@@ -15,3 +15,9 @@ With the 1,600-byte allowance, adaptive retained 97/99 incident-context events. 
 The host tests establish a reproducible engineering prototype. On-target execution, budgets covering total durable storage, and the incremental value over an equally informed triggered ring remain the most important open questions for judges.
 
 Follow-up to revision 41ee29b: schema 2 checksums the event ID, timestamp, trigger and tier together with its payload. New snapshots store contiguous missing source ID ranges and optionally use the producer count to detect trailing loss. The live recorder streams rows directly into SQLite staging. Historical benchmark and browser results above describe the reviewed revision.
+
+## Target follow-up
+
+The project now runs on QNX 8.0.0 in QEMU. The cross-build SHA list, IPC transfer, blocked-receiver failure, process interruption, FIFO policy and kernel markers are recorded together under `benchmarks/qnx-x86_64/validation`. Byte counts refer to complete native archive files. The 25% routine option was evaluated on a fresh seed cohort after the initial 50% policy lost context. It recovered the same raw context as the matched-trigger ring and also kept routine coefficients.
+
+Review limits remain concrete. The QEMU p99 overhead exceeded the 5% goal. The FIFO sample had deadline misses. Phase 5 claims process-crash recovery only, and Phase 6 reports sampled producer RSS. The browser uses an explicit localhost binding and issues a fixed delay command to the QNX child process. Local release review remains distinct from external publication and owner signoff.

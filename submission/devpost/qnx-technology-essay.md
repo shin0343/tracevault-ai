@@ -1,5 +1,7 @@
-# QNX technology statement — pending on-device validation
+# QNX technologies in TraceVault AI
 
-The source separates the inference process, native message sender and collector. src/qnx_stream.cpp uses ChannelCreate, ConnectAttach, MsgSend, MsgReceive and MsgReply to transport versioned telemetry on the same target. The sender sets a deadline on send and reply. Blocking native I/O occurs outside the inference producer thread. src/control.cpp independently measures timer wake-up lateness and can request an explicit FIFO priority.
+TraceVault runs its classifier and a versioned telemetry transport on QNX 8.0.0 x86-64. The sender uses `ConnectAttach`, `MsgSend` and a monotonic `TimerTimeout`. The collector uses `ChannelCreate`, `MsgReceive` and `MsgReply`, and the inference thread publishes through a bounded queue. The transport delivered 400 observations with byte equality. Suspending the receiver exercised the sender timeout, and a fresh receiver restored collection.
 
-tools/target-check.sh checks a native round trip, compares the received bytes, and exercises PCA, bounded storage and checksummed readback on the target. The current verified executions are host runs of portable components. Before using this essay for entry, attach the actual QNX version, board or virtual image ID, effective scheduling settings, target build, successful transcript and target footage. The QNX guide is in docs/qnx/QNX_EVIDENCE.md.
+QNX `TraceEvent` inserts workload markers carrying sample IDs. The verified `tracelogger` output records both boundaries of the delay episode and native message calls. The independent control process requested and observed FIFO priority 15. The QEMU run still had period misses, which is reflected in the evaluation.
+
+The reproduction uses an SDP-generated QEMU image, QCC 12.2.0 and the x86-64 target variant. See `docs/qnx/QNX_EVIDENCE.md` and `benchmarks/qnx-x86_64/validation/` for build and target proof.

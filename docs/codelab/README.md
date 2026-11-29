@@ -31,3 +31,22 @@ python3 tools/archive_benchmark.py build/archive "$lab/physical.csv"
 ```
 
 This runs 96 comparisons. Try grouping by cap_bytes and policy and adding context_raw for the three fault types. The official reference results live in benchmarks/calibrated/physical.csv.
+
+## Repeat on QNX
+
+Build and deploy using the [QNX target guide](../qnx/QNX_EVIDENCE.md). Run `target-check.sh` on the target, then use the following host command with the corresponding SSH alias:
+
+```sh
+python3 tools/qnx-evaluate.py tracevault-qnx runs/qnx-codelab --compiler 'QCC 12.2.0 gcc_ntox86_64' \
+  --seed 51 52 53 --reserve-ablation --skip-latency
+```
+
+Compare `adaptive-25`, `adaptive` and `combined-ring` at the 3,200-byte whole-file budget. The reference for this target is `benchmarks/qnx-x86_64-reserve/physical.csv`. On a different machine the calibration latency threshold can change. Look at raw recall and routine PC1 coverage together.
+
+For a saved dashboard catalog, list incident ranges and query either IDs or time bounds:
+
+```sh
+python3 tools/vault.py incidents path/to/vault.db
+python3 tools/vault.py inspect path/to/vault.db --first-id 197 --last-id 207
+python3 tools/replay.py path/to/vault.db 197 207
+```

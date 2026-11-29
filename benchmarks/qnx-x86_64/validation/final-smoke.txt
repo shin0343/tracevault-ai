@@ -1,0 +1,13 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+QNX 8.0.0 2026/10/30-09:10:05EDT x86pcx86_64
+TraceVault QNX IPC round trip verified
+/system/bin/tracelogger
+generated=400 dropped=0
+401 /tmp/tmp.4UtJ9eadPO/received.csv
+source_missing=0 policy_discarded=159 bytes=6680
+Target evidence directory: /tmp/tmp.4UtJ9eadPO
+truncated or corrupt record
+Verified CSV lines including header: 56
+Interrupted file bytes: 3097

@@ -1,0 +1,28 @@
+1
+00:00:00,000 --> 00:00:05,000
+TraceVault collects inference evidence on QNX 8.
+The native IPC check delivered 400 observations without drops.
+
+2
+00:00:05,000 --> 00:00:08,500
+The console starts from an archive written on the QNX target.
+
+3
+00:00:08,500 --> 00:00:12,000
+Start a live target capture and inject 2 ms of delay
+into five consecutive inference iterations.
+
+4
+00:00:12,000 --> 00:00:19,500
+The model continues running. The host console plots
+measured durations streamed from the QNX process.
+
+5
+00:00:19,500 --> 00:00:25,360
+Open the retained raw event. Its inference took 3.24 ms.
+The timeline labels raw, reconstructed and discarded evidence.
+
+6
+00:00:25,360 --> 00:00:32,360
+At 3,200 bytes, a 25% routine allocation retained
+99 of 99 raw context events and 270 PCA coefficients.

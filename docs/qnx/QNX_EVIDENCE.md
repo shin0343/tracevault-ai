@@ -1,35 +1,56 @@
 # QNX 8 target evidence
 
-Gate open. Source-level implementation consists of a parent/child round trip in src/ipc_probe.cpp and a separate CSV sender/receiver in src/qnx_stream.cpp. Blocking MsgSend runs outside the inference producer. Receiver checks packet length and schema version and acknowledges after flushing its output. Deadline bounds sender waits. Host dashboard currently launches a local workload.
+Verified on QNX 8.0.0 x86-64, kernel build `2026/10/30-09:10:05EDT`, in QEMU 11.1.3 with two virtual CPUs and 768 MiB RAM. The Release build used QCC 12.2.0 (`gcc_ntox86_64`), CMake 3.31.6 and Ninja 1.11.1 on an Ubuntu 22.04 x86-64 guest. The emulator itself ran on an Apple Silicon Mac. The evidence supports function and emulated measurements. Physical-device timing remains open.
 
-On an entitled Linux SDK host source the installed SDP environment, then run from the repository root:
+## Build and boot
 
-```sh
-cmake -S . -B build-qnx -DCMAKE_TOOLCHAIN_FILE=cmake/qnx8-aarch64.cmake -DCMAKE_BUILD_TYPE=Release
-cmake --build build-qnx --parallel
-```
-
-For the official x86-64 QEMU image, use a separate build directory and select the x86-64 toolchain:
+Deploy a valid QNX SDP 8 license through [myQNX](https://www.qnx.com/getqnx) and install the SDK using the [supported host guide](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.qnxsdp.quickstart/topic/install_host.html). On the SDK host, build TraceVault:
 
 ```sh
+source ~/qnx800/qnxsdp-env.sh
 cmake -S . -B build-qnx-x86 -DCMAKE_TOOLCHAIN_FILE=cmake/qnx8-x86_64.cmake -DCMAKE_BUILD_TYPE=Release
 cmake --build build-qnx-x86 --parallel
 ```
 
-QNX Software Center provides the image under package ID `com.qnx.qnx800.quickstart.qemu`. Follow the [QEMU quick-start guide](https://www.qnx.com/developers/docs/qnxeverywhere/com.qnx.doc.target_images/topic/qsti_qemu/getting_started.html) to unpack and launch it. Select the same architecture for the executables and target. The x86-64 toolchain configuration awaits testing with the installed SDP.
+For an AArch64 QNX target, use `cmake/qnx8-aarch64.cmake` in a separate build directory. The evidence in this repository covers x86-64.
 
-Copy workload, project, queue_test, ipc_probe, qnx_stream and tools/target-check.sh into one directory on the corresponding QNX 8 target. Run `sh target-check.sh` there. Save stdout, stderr, exact SDP build and target/image identification. The probe checks a versioned round trip, FIFO behavior and identical received bytes. The workload output and IPC stream may also be connected with a pipe. The check uses a file to allow byte comparison. A reported tracelogger executable only demonstrates installation. Capture real kernel events and inspect scheduling before claiming tracing or priority isolation.
-
-Start with the [license request](https://www.qnx.com/getqnx), assign the entitlement to your account and follow the [supported host guide](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.qnxsdp.quickstart/topic/install_host.html). This Apple Silicon macOS system is outside the supported SDP host list. Never include entitlement files in evidence.
-
-Include the archive binary with the other target executables. The harness now projects the received CSV and round-trips a complete byte-capped archive. Its fixed test parameters only exercise the binary. Train and calibrate against independent normal target runs for benchmark evidence. An alternative route after entitlement is the [QNX Developer Desktop](https://www.qnx.com/developers/docs/qnxeverywhere/com.qnx.doc.qdd/topic/about.html), which supports native compilation in the QEMU or Raspberry Pi quick-start image.
-
-To inspect a returned incident.tv file on the host, first build archive and workload in the same build directory. Start the dashboard with the optional --archive argument:
+Use an existing x86-64 QNX 8 target, the [official QEMU quick-start image](https://www.qnx.com/developers/docs/qnxeverywhere/com.qnx.doc.target_images/topic/qsti_qemu/getting_started.html), or generate a fresh lab image using the `mkqnximage` from your licensed SDK. Run in a separate directory, using an existing public SSH key:
 
 ```sh
-python3 tools/dashboard.py build/workload benchmarks/live/model.json runs/demo --archive /path/to/incident.tv
+mkqnximage --type=qemu --arch=x86_64 --graphics=no --hostname=tracevault \
+  --ssh-ident="$HOME/.ssh/id_ed25519.pub" --build
+qemu-system-x86_64 -machine pc -accel tcg,thread=multi -cpu max -smp 2 -m 768 \
+  -kernel output/ifs.bin -drive file=output/disk-qemu,if=ide,format=raw \
+  -object rng-random,filename=/dev/urandom,id=rng0 -device virtio-rng-pci,rng=rng0 \
+  -netdev user,id=tvnet,hostfwd=tcp:127.0.0.1:55224-:22 \
+  -device virtio-net-pci,netdev=tvnet,disable-modern=on -nographic
 ```
 
-The importer verifies all record checksums and the closing accounting record before showing data. The inspector displays original durations for raw events and reconstructed sensor inputs for PC1. The file identifies source losses and policy discards in aggregate. Device identity must come from a separate target transcript; the UI labels the source as an imported archive.
+This lab image uses a loopback-only SSH forward. Keep its disk, keys and SDK installation local. The recipe follows the SDK [image builder](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.utilities/topic/m/mkqnximage.html). On this Mac, loading the IFS directly and selecting legacy virtio networking gave a working boot and SSH link.
 
-Also copy the control binary. It measures wake-up lateness against absolute monotonic deadlines. The target harness records an idle sample and a concurrent producer sample and reports the effective scheduling policy and priority. To verify an authorized FIFO priority explicitly, run control with an additional numeric priority argument and retain its output. Failure to apply a requested priority is reported and terminates the run.
+## On-target checks
+
+Copy `workload`, `project`, `queue_test`, `ipc_probe`, `qnx_stream`, `archive`, `control` and the two target scripts into one directory on the target. Invoke `sh target-check.sh` and `sh target-recovery.sh` there. The former checks the FIFO reserve, native IPC event transfer while the producer runs, count and byte consistency, native PCA projection and complete archive readback. The latter kills a writer and verifies that the reader reports truncation and returns an intact prefix.
+
+For a kernel capture, start `tracelogger -s 4 -F2 -f /tmp/tracevault.kev` in a root target shell, then run `TRACEVAULT_CASE=delay TRACEVAULT_TRACE=1 sh target-check.sh`. Use `traceprinter -f tracevault.kev` on the SDK host. The saved excerpt includes the user markers `begin id=200` and `end id=205`, and native message calls. The markers link QNX kernel tracing and CSV sample IDs. The trace excerpt contains system-wide IPC calls and does not assign each call to a particular sample. [TraceEvent reference](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/t/traceevent.html)
+
+Run `./control 1000 1000 15` as an authorized target user to request priority 15 and report the effective scheduling policy. The emulated timer ran and showed lateness. A real-time guarantee requires suitable hardware and a controlled workload.
+
+## Benchmarks and browser demo
+
+Configure an SSH alias for the target. Run the benchmark orchestrator from the host:
+
+```sh
+python3 tools/qnx-evaluate.py tracevault-qnx runs/qnx-baseline --compiler 'QCC 12.2.0 gcc_ntox86_64'
+python3 tools/qnx-evaluate.py tracevault-qnx runs/qnx-reserve --compiler 'QCC 12.2.0 gcc_ntox86_64' \
+  --seed 51 52 53 --reserve-ablation --skip-latency
+```
+
+Build the host binaries as described in the README. Start the browser demo with the target SSH alias. The supplied archive was produced by the verified QNX IPC run.
+
+```sh
+python3 tools/dashboard.py build/workload benchmarks/qnx-x86_64/model.json runs/qnx-demo \
+  --target tracevault-qnx --archive submission/video/qnx-delay.tv
+```
+
+The console will show its live source as QNX. The `Inject 2 ms delay` action sends a fixed command through the active SSH session to the target process. The browser service and SQLite catalog run on the host. The standalone, byte-capped C++ archive and the kernel capture run on QNX.

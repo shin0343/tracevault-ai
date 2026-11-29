@@ -100,3 +100,12 @@
 |Design|tools/viewer.html, tools/verify_demo.py, submission/video/host-demo.webm|Select a trigger and compare its exact inputs to a reconstructed observation|Verify the judge workflow against a physical or virtual QNX device|
 |Potential impact|benchmarks/calibrated/physical.csv, docs/codelab/README.md|Show explicit loss at a small budget|Synthetic classifier workload and no independent developer study|
 |Innovation & AI creativity|Matched-trigger ablation and projection parity test|Inspect drift invisible to the latency ring|Matched ring ties or beats adaptive on raw recall; quantify value of routine reconstruction|
+
+## QNX target follow-up
+
+|Criterion|Verified evidence|Remaining weakness|
+|---|---|---|
+|Technological implementation|Seven QCC Release executables, native IPC, queued backpressure, fault markers in `tracelogger` output, validated prefix after writer termination|QEMU and isolated scenarios leave hardware latency and power-loss durability untested.|
+|Design|Real QNX workload injection through the browser, native archive import, keyboard timeline and 32-second demo|Grant reviewers public access after the owner authorizes publication.|
+|Potential impact|At 3,200 total file bytes, 25% routine allocation preserved matched-ring raw recall and 270 routine coefficients on fresh seeds.|The workload is synthetic and sample rates are paced.|
+|Innovation and AI creativity|Model calibrated on distinct QNX runs, native PCA results verified against Python, controlled reserve ablation|The matched triggered ring also retains all incident context. The incremental benefit observed is routine context.|

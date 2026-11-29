@@ -1,0 +1,3 @@
+samples,period_us,sched_policy,priority,p99_late_ns,max_late_ns,period_misses
+250,1000,2,10,2183629,2188132,104
+250,1000,2,10,2481937,2616031,108

@@ -35,6 +35,8 @@ def main():
     parser.add_argument('--skip-latency',action='store_true')
     parser.add_argument('--remote', default='/data/tracevault')
     args = parser.parse_args()
+    if len(set(args.seed)) != 3 or {11, 22}.intersection(args.seed):
+        parser.error('holdout seeds must be distinct and separate from training and calibration')
     if args.target.startswith('-'):
         parser.error('invalid SSH destination')
     ssh = ['ssh', '-o', 'BatchMode=yes']
@@ -144,7 +146,7 @@ def main():
         ('scores.csv','seed,scenario,id,latency_ns,spe,true_fault',scores),
     ):
         with (args.output/file).open('w',newline='') as out:
-            writer = csv.writer(out)
+            writer = csv.writer(out,lineterminator="\n")
             writer.writerow(columns.split(','))
             writer.writerows(data)
 
@@ -152,7 +154,7 @@ def main():
         return
     run('./workload 500 65 normal off >/dev/null; exec ./workload 500 65 normal capture >/dev/null')
     with (args.output/'latency-10k.csv').open('w',newline='',buffering=1) as out:
-        writer = csv.DictWriter(out,fieldnames=('seed','mode','generated','dropped','p99_ns','host_elapsed_s'))
+        writer = csv.DictWriter(out,lineterminator='\n',fieldnames=('seed','mode','generated','dropped','p99_ns','host_elapsed_s'))
         writer.writeheader()
         for seed in range(81,86):
             for mode in (('off','capture') if seed%2 else ('capture','off')):

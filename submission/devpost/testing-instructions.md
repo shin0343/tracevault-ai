@@ -1,1 +1,8 @@
-From the repository root follow README.md to build, test and start the incident console, then docs/codelab/README.md to compare a drift incident against a ring baseline. Target build commands and the expected on-device checks are in docs/qnx/QNX_EVIDENCE.md.
+# Testing TraceVault
+
+Use the root README for the host build and UI. Use `docs/qnx/QNX_EVIDENCE.md` to cross-build and run on QNX 8.0.0 x86-64. The verified setup used QCC 12.2.0 and QEMU 11.1.3 with an SDK-generated image.
+
+1. Deploy the binaries and run `sh target-check.sh`. Expect 400 observations with byte-identical native IPC transfer, then a verified archive.
+2. Run `sh target-recovery.sh`. Expect explicit incomplete-archive detection and a checked prefix.
+3. Start the dashboard with the target SSH alias and the supplied QNX archive. Start capture and inject 2 ms of delay. Inspect a raw event and the file-budget comparison.
+4. Follow `docs/codelab/README.md` to rerun the policy comparison and replay stored evidence.

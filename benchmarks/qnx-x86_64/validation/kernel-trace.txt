@@ -1,0 +1,10 @@
+t:0x1ad2b361a8 CPU:00 USREVENT        :EVENT:1            STR:"TraceVault delay begin id=200", d0:0x63617254 d1:0x75615665 d2:0x6420746c d3:0x79616c65 d4:0x67656220 d5:0x69206e69 d6:0x30323d64 d7:0x00000030
+t:0x1ad44701c8 CPU:00 USREVENT        :EVENT:2            STR:"TraceVault delay end id=205", d0:0x63617254 d1:0x75615665 d2:0x6420746c d3:0x79616c65 d4:0x646e6520 d5:0x3d646920 d6:0x00353032 d7:0x00000000
+t:0x1a4f1b4180 CPU:01 KER_CALL        :MSG_SENDV/11       coid:0x0000000f msg[0]:"" (0x00040116)
+t:0x1a4f23dca0 CPU:01 KER_EXIT        :MSG_SENDV/11
+t:0x1a4f21fc28 CPU:01 KER_CALL        :MSG_REPLYV/15      rcvid:0x000d0008 status:0x00000000
+t:0x1a4f22fa10 CPU:01 KER_EXIT        :MSG_REPLYV/15      ret_val:0 empty:0x00000000
+   69195  4651754 /tmp/tracevault-lab.kev
+  291221 22107990 /tmp/tracevault-lab.trace.txt
+  360416 26759744 total
+ef2074c6936d91be96df8da16f60d3823d92ccfbd19bfdcc67fb4dc533d9d5b2  /tmp/tracevault-lab.kev

@@ -1,1 +1,1 @@
-C++20, CMake, POSIX threads, Python, SQLite, PCA, logistic regression, HTML Canvas. QNX native IPC and cross-build sources await target verification.
+QNX 8.0.0, QCC 12.2.0, native QNX IPC, TraceEvent, tracelogger, QEMU, C++20, CMake, POSIX threads, Python, SQLite, logistic regression, PCA, HTML Canvas

@@ -1,0 +1,22 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+CSV lines for timing
+12801
+Copy only, portable time
+real     0.03
+user     0.00
+sys      0.00
+Native PCA projection and reconstruction plus CSV parse and format, portable time
+real     2.18
+user     2.05
+sys      0.00
+Malformed PCA input
+NaN rejected
+FIFO experiment, idle
+samples,period_us,sched_policy,priority,p99_late_ns,max_late_ns,period_misses
+1000,1000,1,15,2799159,3033423,635
+FIFO experiment, concurrent inference
+samples,period_us,sched_policy,priority,p99_late_ns,max_late_ns,period_misses
+1000,1000,1,15,2386771,2810067,505
+generated=1600 dropped=0

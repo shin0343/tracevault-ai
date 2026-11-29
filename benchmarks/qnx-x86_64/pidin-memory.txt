@@ -1,0 +1,17 @@
+     pid tid name                         prio STATE                      code  data        stack
+ 7847957   1 ./workload                    10r NANOSLEEP                 2460K  300K    512K/768K
+ 7847957   2 ./workload                    10r NANOSLEEP                 2460K  300K    256K/768K
+             workload                      @48f3c2c000                  16K  8192
+             ldqnx-64.so.2                 @173e681000                 224K   12K
+             libc++.so.2                   @173e6bd000                1220K  4096
+             libm.so.3                     @173e7fe000                 220K  4096
+             libc.so.6                     @173e837000                 668K  8192
+             libgcc_s.so.1                 @173e8ea000                 112K  4096
+             **zero ELF**                  @173e6bc000 (       0)            4096
+             **zero ELF**                  @173e7ee000 (       0)             36K
+             **zero ELF**                  @173e7f8000 (       0)             24K
+             **zero ELF**                  @173e835000 (       0)            4096
+             **zero ELF**                  @173e8de000 (       0)             16K
+             **zero ELF**                  @173e8e4000 (       0)             24K
+             **zero ELF**                  @173e906000 (       0)            4096
+             **heap**                      @24392af000 (       0)            148K

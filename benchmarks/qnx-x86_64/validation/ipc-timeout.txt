@@ -1,0 +1,6 @@
+Suspended receiver caused sender to return timeout/failure code 4.
+QNX 8.0.0 2026/10/30-09:10:05EDT x86pcx86_64
+TraceVault QNX IPC round trip verified
+/system/bin/tracelogger
+401 /tmp/tmp.xHtiGIBJSR/received.csv
+Target evidence directory: /tmp/tmp.xHtiGIBJSR

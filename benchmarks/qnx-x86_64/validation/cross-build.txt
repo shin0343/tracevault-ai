@@ -1,0 +1,16 @@
+Source code commit 8878eb4
+Ubuntu 22.04 x86-64 / QCC 12.2.0 gcc_ntox86_64 / CMake 3.31.6 / Ninja 1.11.1 / Release
+archive:    ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /usr/lib/ldqnx-64.so.2, BuildID[md5/uuid]=7aab1e09aa9d25792c33a963021a72e5, with debug_info, not stripped
+control:    ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /usr/lib/ldqnx-64.so.2, BuildID[md5/uuid]=5440e14bda6d76dd9c5098983ab0eb58, with debug_info, not stripped
+ipc_probe:  ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /usr/lib/ldqnx-64.so.2, BuildID[md5/uuid]=06128322f35dfea0dfb97bee486ca412, with debug_info, not stripped
+project:    ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /usr/lib/ldqnx-64.so.2, BuildID[md5/uuid]=a7350ede112f48b3163d1c9947aae033, with debug_info, not stripped
+qnx_stream: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /usr/lib/ldqnx-64.so.2, BuildID[md5/uuid]=aaa12ecfe7f89ee716dd5eabd385349a, with debug_info, not stripped
+queue_test: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /usr/lib/ldqnx-64.so.2, BuildID[md5/uuid]=69c9307c30dd75611a926f8dd6113f98, with debug_info, not stripped
+workload:   ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /usr/lib/ldqnx-64.so.2, BuildID[md5/uuid]=f04ab4a7aca6f54ace720d868450d093, with debug_info, not stripped
+d9bef86cb0d522cdb956307e3880726d6edde6b59f76af48915e719f6ad5acb5  archive
+d7c37679e29ec77645b9c39d22ee8e23d89aed64a310214b0714d8ca89fae709  control
+52b7550134edace359e0d9bea5e8d68fdc0e88974a76c309838fa365c689547f  ipc_probe
+6bfa549c818f0ed66306bc1cab6c9aff7502ab507e895b532f83076b3be136db  project
+5b1e7125c7b175e51355836d42972895285d938acb65bec5133598ae9f33855a  qnx_stream
+1eb74f266ad265f14ebb4183edc8b2f5d7696613e7838a3fe24abccd0672f7f9  queue_test
+63c4c6f86656621af49730114ac7cdcb63f68e8e8f70c5b26181a4f9f7ab7899  workload

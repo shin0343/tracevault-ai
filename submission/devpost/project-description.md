@@ -1,9 +1,10 @@
 # TraceVault AI
 
-A sensor can drift even while a classifier is responding on time. TraceVault records a compact representation of routine inputs and keeps the original readings around unusual latency or sensor behavior. The incident console lets a developer inject a real delay, inspect retained evidence and see precisely which payloads were lost.
+Embedded inference teams need original evidence when a model stalls or its inputs drift. A tight storage budget makes continuous raw capture expensive. TraceVault keeps raw records around a detected incident and stores compact principal-component coefficients for routine observations.
 
-In three synthetic host drift experiments the adaptive policy retained all 33 labeled context records within a 3,200-byte payload allowance. A latency-triggered ring retained none. The same ring recovered all expected records for delay and compute faults. Reproduction commands and raw inputs accompany the repository.
+The C++ inference producer runs on QNX 8.0.0. A fixed-capacity queue feeds a native QNX message stream. The archive enforces a complete file budget and checks each record on readback. A local web console can inject delay in the QNX workload, then show original inputs, reconstructed observations and explicit evidence losses.
 
-Category: Developer Tooling & Host Tools. Before publication, add verified QNX target details, target footage, repository and codelab URLs. Current experimental results are from macOS arm64.
+A QEMU x86-64 run verified 400 Native IPC deliveries with no drops, C++/Python projection parity and kernel trace markers. At a 3,200-byte cap on three new seeds and three controlled fault types, the policy with a 25% routine allocation retained all 99 raw incident-context events and 270 routine coefficients. The matched-detector ring retained all 99 raw events and zero routine coefficients. A 50% routine allocation retained 71 of the same 99 context events. The repository includes the inputs, results, build steps and limits.
 
-A stricter comparison uses an equally informed ring and complete C++ archive bytes. At 3,200 bytes per file, the adaptive recorder kept 97/99 incident-context records and 549 routine sensor coefficients across nine fault runs. The matched ring kept 99/99 original context records and discarded routine observations. This trade-off is visible in the published experiment. The live console and its screen recording currently demonstrate the host workflow.
+**Category**
+Developer Tooling & Host Tools

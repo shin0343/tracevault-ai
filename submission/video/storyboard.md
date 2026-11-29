@@ -1,7 +1,13 @@
-|Time|Footage|Narration|
+# TraceVault AI demo
+
+The [32-second MP4](TraceVault-QNX-demo.mp4) combines the actual QNX browser session with verified build, IPC and held-out results. Use the accompanying [English captions](TraceVault-QNX.en.srt) when uploading the video. The [uncut browser recording](qnx-demo.webm) shows the live test and its measured latency.
+
+|Time|Screen|Narration|
 |---|---|---|
-|0–20 s|Capture starts; show payload budget|An inference service can meet its deadline while its sensor is drifting. Which original readings will still be available tomorrow?|
-|20–55 s|Show verified QNX target, version and producer/receiver|A bounded queue moves measurements away from the inference path. Show the actual native message transfer here once verified.|
-|55–90 s|Inject delay and inspect the saved trigger|This delay changes the running workload. Select the trigger to inspect duration, input channels and prediction.|
-|90–125 s|Compare raw, reconstructed and missing rows|Routine observations can keep one PCA coefficient. A raw record lets us replay the classifier. When the budget runs out the catalog reports the loss.|
-|125–155 s|Show drift results and codelab|Compare identical input traces across policies. The latency ring matches delay recall but misses drift on these host captures. Repeat this experiment using the codelab.|
+|0–5 s|QNX 8.0.0 target facts, Native IPC round trip|TraceVault collects inference evidence on QNX. The native IPC check delivered 400 observations without drops.|
+|5–8 s|Import a checksum-verified archive from the target|Start with a recording produced on our QNX target.|
+|8–19 s|Start live capture, inject delay, watch latency|Send a delay request to the QNX workload. The model runs through five consecutive delayed iterations and the console displays measured latencies.|
+|19–25 s|Inspect the 3.24 ms raw event and the evidence timeline|Select the original observation. Its inputs and prediction survive. The timeline also shows reconstructed inputs and unavailable payloads.|
+|25–32 s|Holdout benchmark on QNX using a 3,200-byte file cap|Giving routine observations a quarter of the budget preserved all 99 raw context records and 270 routine coefficients. The matched ring preserves the same raw records and discards the routine stream.|
+
+The video shows actual QNX OS execution inside an x86-64 QEMU guest. Public upload and URL verification follow owner approval.

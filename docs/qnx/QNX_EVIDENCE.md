@@ -9,7 +9,16 @@ cmake -S . -B build-qnx -DCMAKE_TOOLCHAIN_FILE=cmake/qnx8-aarch64.cmake -DCMAKE_
 cmake --build build-qnx --parallel
 ```
 
-Copy workload, project, queue_test, ipc_probe, qnx_stream and tools/target-check.sh into one directory on an AArch64 QNX 8 target. Run `sh target-check.sh` there. Save stdout, stderr, exact SDP build and target/image identification. The probe checks a versioned round trip, FIFO behavior and identical received bytes. The workload output and IPC stream may also be connected with a pipe. The check uses a file to allow byte comparison. A reported tracelogger executable only demonstrates installation. Capture real kernel events and inspect scheduling before claiming tracing or priority isolation.
+For the official x86-64 QEMU image, use a separate build directory and select the x86-64 toolchain:
+
+```sh
+cmake -S . -B build-qnx-x86 -DCMAKE_TOOLCHAIN_FILE=cmake/qnx8-x86_64.cmake -DCMAKE_BUILD_TYPE=Release
+cmake --build build-qnx-x86 --parallel
+```
+
+QNX Software Center provides the image under package ID `com.qnx.qnx800.quickstart.qemu`. Follow the [QEMU quick-start guide](https://www.qnx.com/developers/docs/qnxeverywhere/com.qnx.doc.target_images/topic/qsti_qemu/getting_started.html) to unpack and launch it. Select the same architecture for the executables and target. The x86-64 toolchain configuration awaits testing with the installed SDP.
+
+Copy workload, project, queue_test, ipc_probe, qnx_stream and tools/target-check.sh into one directory on the corresponding QNX 8 target. Run `sh target-check.sh` there. Save stdout, stderr, exact SDP build and target/image identification. The probe checks a versioned round trip, FIFO behavior and identical received bytes. The workload output and IPC stream may also be connected with a pipe. The check uses a file to allow byte comparison. A reported tracelogger executable only demonstrates installation. Capture real kernel events and inspect scheduling before claiming tracing or priority isolation.
 
 Start with the [license request](https://www.qnx.com/getqnx), assign the entitlement to your account and follow the [supported host guide](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.qnxsdp.quickstart/topic/install_host.html). This Apple Silicon macOS system is outside the supported SDP host list. Never include entitlement files in evidence.
 

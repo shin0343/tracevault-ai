@@ -34,3 +34,18 @@ with tempfile.TemporaryDirectory() as tmp:
     result=subprocess.run([exe,'inspect',interrupted],capture_output=True,text=True)
     assert result.returncode and len(result.stdout.splitlines())>1
     assert 'footer' in result.stderr or 'truncated' in result.stderr
+
+    # Two separated incidents must protect their own raw context under a fixed
+    # budget. A zero routine allocation trades reduced samples for raw slots.
+    observations = [lines[0]] + [
+        f'{i},{i},{6000 if i in (25,75) else 20},0.5,0.5,0.8' for i in range(100)
+    ]
+    observations = ('\n'.join(observations)+'\n').encode()
+    guarded = path.with_suffix('.guarded')
+    subprocess.run([exe,'capture',guarded,'880','100','adaptive',
+                    '0','0','1','1','1','1','5000','0'],input=observations,check=True)
+    checked = subprocess.run([exe,'inspect',guarded],capture_output=True,text=True,check=True)
+    retained = list(csv.DictReader(io.StringIO(checked.stdout)))
+    assert {int(row['id']) for row in retained} == set(range(22,29)) | set(range(72,79))
+    assert all(row['tier']=='raw' for row in retained)
+    assert guarded.stat().st_size <= 880

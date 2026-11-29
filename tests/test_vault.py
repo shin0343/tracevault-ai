@@ -29,6 +29,10 @@ class VaultTest(unittest.TestCase):
         records = list(vault.timeline(self.db))
         self.assertEqual(len(records),100)
         self.assertTrue(all(r[3]=='raw' for r in records[47:58]))
+        self.assertTrue(any(first<=47 and last>=57 for first,last in vault.incidents(self.db)))
+        self.assertEqual(list(vault.timeline(self.db, first_id=49, last_id=51)), records[49:52])
+        self.assertEqual(list(vault.timeline(self.db, start_ns=records[49][1], end_ns=records[51][1])),
+                         records[49:52])
         event = list(vault.read(self.events))[50]
         self.assertEqual(records[50][4],event[2:])
         self.assertTrue(any(r[3]=='pc1' for r in records))

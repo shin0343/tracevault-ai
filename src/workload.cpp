@@ -11,6 +11,10 @@
 #include <random>
 #include <string>
 #include <thread>
+#ifdef __QNXNTO__
+#include <sys/neutrino.h>
+#include <sys/trace.h>
+#endif
 
 using Clock = std::chrono::steady_clock;
 using namespace std::chrono_literals;
@@ -25,7 +29,7 @@ void trigger(int) { request_fault = 1; }
 
 int main(int argc, char** argv) {
     if (argc != 5) {
-        std::fprintf(stderr, "usage: workload COUNT SEED normal|delay|drift|compute capture|off\n");
+        std::fprintf(stderr, "usage: workload COUNT SEED normal|delay|drift|compute|live capture|off\n");
         return 2;
     }
     int count, seed;
@@ -57,7 +61,8 @@ int main(int argc, char** argv) {
     };
     std::thread worker;
     if (scenario == "live") std::signal(SIGUSR1, trigger);
-    if (scenario == "live") std::setvbuf(stdout,nullptr,_IOLBF,0);
+    if (scenario == "live" || std::getenv("TRACEVAULT_STREAM"))
+        std::setvbuf(stdout, nullptr, _IOLBF, 0);
     if (mode == "capture") worker = std::thread(writer);
     std::mt19937 rng(seed);
     std::uniform_real_distribution<double> signal(-1,1);
@@ -67,6 +72,17 @@ int main(int argc, char** argv) {
     std::vector<long long> samples;
     bool measure = std::getenv("TRACEVAULT_BENCH") != nullptr;
     if (measure) samples.reserve(count);
+#ifdef __QNXNTO__
+    const bool trace = std::getenv("TRACEVAULT_TRACE") != nullptr;
+    bool trace_failed = false;
+    auto mark = [&](int event, const char* edge, int id) {
+        char message[96];
+        std::snprintf(message, sizeof message, "TraceVault %s %s id=%d",
+                      scenario.c_str(), edge, id);
+        if (TraceEvent(_NTO_TRACE_INSERTUSRSTREVENT, event, message) == -1)
+            trace_failed = true;
+    };
+#endif
     int dropped = 0;
     volatile double sink = 0;
     for (int i=0; i<count; ++i) {
@@ -77,6 +93,12 @@ int main(int argc, char** argv) {
             inject = remaining > 0;
             if (inject) --remaining;
         }
+#ifdef __QNXNTO__
+        if (trace && scenario != "normal" && scenario != "live") {
+            if (i == count / 2) mark(_NTO_TRACE_USERFIRST + 1, "begin", i);
+            if (i == count / 2 + 5) mark(_NTO_TRACE_USERFIRST + 2, "end", i);
+        }
+#endif
         double x=signal(rng), y=x*0.8+signal(rng)*0.1;
         if (inject && scenario == "drift") y += 2;
         if (inject && (scenario == "delay" || scenario == "live")) std::this_thread::sleep_for(2ms);
@@ -100,5 +122,11 @@ int main(int argc, char** argv) {
         std::fprintf(stderr,"p99_ns=%lld ", *at);
     }
     std::fprintf(stderr,"generated=%d dropped=%d\n",count,dropped);
+#ifdef __QNXNTO__
+    if (trace_failed) {
+        std::fprintf(stderr, "QNX user trace marker failed\n");
+        return 1;
+    }
+#endif
     return std::fflush(stdout) == 0 && !std::ferror(stdout) ? 0 : 1;
 }

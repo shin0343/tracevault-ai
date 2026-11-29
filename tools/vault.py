@@ -132,6 +132,8 @@ def retain(source, output, model, policy, budget, expected=None):
                     db.execute('insert into gaps values(?,?)',(next_id,expected-1))
             for item in pending:
                 save(item)
+            db.execute('create index event_time on events(time_ns, id)')
+            db.execute('create index event_trigger on events(id) where trigger = 1')
             db.execute('insert into run values(?,?,?,?)',(json.dumps(model),policy,budget,used))
         db.close()
         os.link(staging, output)
@@ -140,11 +142,33 @@ def retain(source, output, model, policy, budget, expected=None):
         os.unlink(staging)
 
 
-def timeline(path):
+def incidents(path):
+    with sqlite3.connect(Path(path).resolve().as_uri()+'?mode=ro', uri=True) as db:
+        last_event, = db.execute('select max(id) from events').fetchone()
+        first = last = None
+        for trigger, in db.execute('select id from events where trigger = 1 order by id'):
+            if last is not None and trigger - last > 7:
+                yield max(0, first-3), min(last_event, last+3)
+                first = None
+            if first is None:
+                first = trigger
+            last = trigger
+        if first is not None:
+            yield max(0, first-3), min(last_event, last+3)
+
+
+def timeline(path, first_id=None, last_id=None, start_ns=None, end_ns=None):
     with sqlite3.connect(Path(path).resolve().as_uri()+'?mode=ro', uri=True) as db:
         version, = db.execute('pragma user_version').fetchone()
         model = json.loads(db.execute('select model from run').fetchone()[0])
-        for seq,time,trigger,tier,blob,crc in db.execute('select * from events order by id'):
+        bounds = (('id >= ?',first_id),('id <= ?',last_id),
+                  ('time_ns >= ?',start_ns),('time_ns <= ?',end_ns))
+        conditions = [(clause,value) for clause,value in bounds if value is not None]
+        query = 'select * from events'
+        if conditions:
+            query += ' where ' + ' and '.join(clause for clause,_ in conditions)
+        for seq,time,trigger,tier,blob,crc in db.execute(query+' order by id',
+                                                        [v for _,v in conditions]):
             actual = checksum(seq,time,trigger,tier,blob) if version == 2 else zlib.crc32(blob)
             if actual != crc:
                 raise ValueError(f'checksum mismatch at {seq}')
@@ -166,7 +190,11 @@ if __name__ == '__main__':
     store.add_argument('budget',type=int)
     store.add_argument('--expected',type=int,help='total generated event count including source drops')
     sub.add_parser('gaps').add_argument('db')
-    sub.add_parser('inspect').add_argument('db')
+    sub.add_parser('incidents').add_argument('db')
+    inspect = sub.add_parser('inspect')
+    inspect.add_argument('db')
+    for bound in ('first-id','last-id','start-ns','end-ns'):
+        inspect.add_argument('--'+bound,type=int)
     args = parser.parse_args()
     if args.cmd == 'fit':
         print(json.dumps(fit(args.train,args.calibration),indent=2))
@@ -176,6 +204,9 @@ if __name__ == '__main__':
         with sqlite3.connect(Path(args.db).resolve().as_uri()+'?mode=ro', uri=True) as db:
             for first,last in db.execute('select * from gaps order by first_id'):
                 print(json.dumps(dict(first_id=first,last_id=last)))
+    elif args.cmd == 'incidents':
+        for first,last in incidents(args.db):
+            print(json.dumps(dict(first_id=first,last_id=last)))
     else:
-        for event in timeline(args.db):
+        for event in timeline(args.db,args.first_id,args.last_id,args.start_ns,args.end_ns):
             print(json.dumps(event))

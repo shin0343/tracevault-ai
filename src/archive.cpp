@@ -68,8 +68,9 @@ uint64_t integer(const char* s) {
     if(result.ec!=std::errc() || result.ptr!=end) throw std::runtime_error("invalid unsigned integer");
     return n;
 }
-void capture(FILE* f,uint64_t budget,uint64_t count,const Model& m,const std::string& policy) {
+void capture(FILE* f,uint64_t budget,uint64_t count,const Model& m,const std::string& policy, uint64_t routine_percent) {
     uint64_t bytes=header_bytes+footer_bytes+2*overhead;
+    const uint64_t routine_limit = budget / 100 * routine_percent + budget % 100 * routine_percent / 100;
     uint64_t routine=0,seen=0,kept=0,next=0,last_time=0,post_until=0;
     bool incident=false;
     Bytes h; h.put(budget);h.put(count);
@@ -86,7 +87,7 @@ void capture(FILE* f,uint64_t budget,uint64_t count,const Model& m,const std::st
         if(keep_raw){b.put(e.latency);b.put(e.x);b.put(e.y);b.put(e.p);}
         else b.put(static_cast<float>(e.pc));
         size_t cost=b.size+overhead;
-        if(cost>budget-bytes || (!keep_raw && routine+cost>budget/2)) return;
+        if(cost>budget-bytes || (!keep_raw && cost>routine_limit-routine)) return;
         write_record(f,keep_raw?raw:reduced,b);
         bytes+=cost;
         if(!keep_raw) routine+=cost;
@@ -169,14 +170,15 @@ int main(int argc,char** argv){
             FILE* f=std::fopen(argv[2],"rb");if(!f)throw std::runtime_error("cannot open archive");
             inspect(f);std::fclose(f);return 0;
         }
-        if(argc!=13 || std::string(argv[1])!="capture")throw std::runtime_error("usage: archive inspect FILE | archive capture FILE BUDGET COUNT adaptive|raw|ring|combined-ring MX MY SX SY SIGN SPE LATENCY_NS");
+        if((argc!=13 && argc!=14) || std::string(argv[1])!="capture")throw std::runtime_error("usage: archive inspect FILE | archive capture FILE BUDGET COUNT adaptive|raw|ring|combined-ring MX MY SX SY SIGN SPE LATENCY_NS [ROUTINE_PERCENT]");
         auto budget=integer(argv[3]),count=integer(argv[4]);std::string policy=argv[5];
+        auto routine_percent = argc == 14 ? integer(argv[13]) : 50;
         Model m{number(argv[6]),number(argv[7]),number(argv[8]),number(argv[9]),number(argv[10]),number(argv[11]),number(argv[12])};
-        if(budget<header_bytes+footer_bytes+2*overhead || !count || m.sx<=0||m.sy<=0||std::abs(m.sign)!=1||
+        if(budget<header_bytes+footer_bytes+2*overhead || !count || routine_percent > 100 || m.sx<=0||m.sy<=0||std::abs(m.sign)!=1||
            m.limit<0||m.latency<0||(policy!="adaptive" && policy!="raw" && policy!="ring" && policy!="combined-ring"))
             throw std::runtime_error("invalid configuration");
         FILE* f=std::fopen(argv[2],"wbx");if(!f)throw std::runtime_error("output must be a new writable file");
-        capture(f,budget,count,m,policy);
+        capture(f,budget,count,m,policy,routine_percent);
         if(std::fclose(f)) throw std::runtime_error("flush failed");
     }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}
 }

@@ -9,7 +9,7 @@ header>div{height:60px}.brand{font-weight:750;letter-spacing:-.045em;font-size:2
 .scope{background:var(--night);color:var(--paper);border-radius:8px;padding:22px clamp(16px,2.5vw,38px) 14px}.scope small{color:var(--faint)}.scope .row{align-items:baseline}.status{display:inline-flex;align-items:center;gap:8px;font:12px var(--mono);color:var(--lime)}.status:before{content:"";width:7px;height:7px;border-radius:100%;background:currentColor}.scope canvas{width:100%;height:170px;display:block;margin:8px 0 2px}.scopefoot{border-top:1px solid var(--line);padding-top:10px}.peak{font:clamp(26px,3.5vw,48px) var(--mono);color:var(--lime);letter-spacing:-.08em}.lower{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(250px,1fr);margin-top:24px;border-top:2px solid var(--ink)}.archive,.inspector{padding:18px 0}.inspector{padding-left:26px;border-left:1px solid #b5bcad}.archive{padding-right:26px}.strip{width:100%;height:36px;display:block;margin:18px 0 8px;cursor:crosshair;border:1px solid #899185}.legend{display:flex;flex-wrap:wrap;gap:16px;font:12px var(--mono)}.key:before{content:"";display:inline-block;width:9px;height:9px;background:var(--key);margin-right:5px}.hint{color:#435043;line-height:1.5;margin-top:9px}#cursor{width:100%;accent-color:#285e49;cursor:ew-resize}select{background:transparent;color:var(--ink);border-color:#8e998c;padding:5px;max-width:135px;color-scheme:light}#detail{font:14px/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;min-height:70px;margin:12px 0}.actionbar{justify-content:flex-start;flex-wrap:wrap}.compare{border-top:1px solid #9fa79a;margin:10px 0 26px;padding-top:14px}summary{cursor:pointer;font-weight:650}table{border-collapse:collapse;width:100%;margin:12px 0}td,th{text-align:left;font-size:12px;padding:8px 4px;border-bottom:1px solid #c7cebe}footer{font:12px var(--mono);padding-bottom:22px}.source{color:#d2d9cd}#phase{text-transform:capitalize}
 @media(max-width:750px){.intro{align-items:start;flex-direction:column}.lower{grid-template-columns:1fr}.inspector{padding-left:0;border-left:0;border-top:1px solid #b5bcad}.archive{padding-right:0}.scope canvas{height:150px}.source{font-size:10px}.scopefoot{flex-wrap:wrap}.intro{padding-top:24px}.actionbar{gap:8px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-</style></head><body><header><div><span class="brand"><i class="mark"></i>TraceVault AI</span><span class="source">Inference observability / host</span></div></header>
+</style></head><body><header><div><span class="brand"><i class="mark"></i>TraceVault AI</span><span class="source" id="targetLabel">Inference observability</span></div></header>
 <main><div class="intro"><div><h1>Incident console</h1><p>Find the latency spike. Inspect the evidence it left behind.</p></div><div class="actionbar"><button class="secondary" id="exampleButton">Recorded example</button><button class="primary" id="start">Start capture</button><button class="secondary" id="inject" disabled>Inject 2 ms delay</button></div></div>
 <section class="scope"><div class="row"><div><small>Inference latency</small><div class="peak" id="peak">—</div></div><span class="status"><output id="phase" aria-live="polite">Connecting</output></span></div>
 <canvas id="chart" aria-label="Measured inference durations, scaled linearly to the visible peak"></canvas><div class="row scopefoot"><small id="range"></small><small id="origin"></small></div></section>
@@ -17,7 +17,7 @@ header>div{height:60px}.brand{font-weight:750;letter-spacing:-.045em;font-size:2
 <canvas id="strip" class="strip" aria-label="Event fidelity across the capture. Use the range control to inspect individual events."></canvas><div class="legend" id="summary"></div><p class="hint" id="gaps"></p>
 </section><section class="inspector"><div class="row"><h2>Event inspector</h2><label><select aria-label="Filter records" id="filter"><option>All events</option><option>Triggers</option><option>Raw</option><option>PC1</option><option>Lost</option></select></label></div>
 <pre id="detail"></pre><input id="cursor" type="range" min="0" max="0" value="0" aria-label="Recorded event"></section></div>
-<details class="compare"><summary>Compare incident recall across policies</summary><p class="hint">Calibrated host captures · 3,200 payload bytes · 33 expected raw records per fault</p><table><thead><tr><th>Policy</th><th>Delay</th><th>Compute</th><th>Drift</th></tr></thead><tbody id="results"></tbody></table></details></main><footer id="message" role="status"></footer>
+<details class="compare"><summary>Compare incident recall across policies</summary><p class="hint"><span id="comparisonLabel"></span></p><table><thead><tr><th>Policy</th><th>Delay</th><th>Compute</th><th>Drift</th></tr></thead><tbody id="results"></tbody></table></details></main><footer id="message" role="status"></footer>
 <script>
 const $=id=>document.getElementById(id);
 const tiers={raw:['#315b43','Raw'],pc1:['#acd174','PC1'],lost:['#c4c6ba','Lost']};
@@ -62,7 +62,7 @@ function filter(focusPeak=false){
 }
 function render(s){
  current=s;points=s.rows;plot();$('phase').textContent=s.phase==='example'?'Recorded example':s.phase;
- $('origin').textContent=s.phase==='imported'?'Verified archive / '+s.session:s.phase==='example'?'Host benchmark / seed 41':'Local C++ producer';
+ $('origin').textContent=s.phase==='imported'?'Verified archive / '+s.session:s.phase==='example'?'Host benchmark / seed 41':s.source||'Local C++ producer';
  $('start').disabled=!['idle','complete','failed','example','imported'].includes(s.phase);$('inject').disabled=s.phase!=='recording';
  if(s.phase==='failed')$('message').textContent=s.error;
  if(s.session!==session||s.archive.length!==archive.length){
@@ -76,8 +76,8 @@ async function act(path){showExample=false;try{const r=await fetch(path,{method:
 $('start').onclick=()=>act('/start');$('inject').onclick=()=>act('/inject');
 $('exampleButton').onclick=()=>{showExample=true};
 window.onresize=()=>{plot();paintStrip()};
-async function poll(){try{const s=await(await fetch('/state')).json();const preview=s.phase==='idle'||showExample;if(preview)example??=await(await fetch('/example')).json();render(preview?example:s);$('exampleButton').disabled=preview||['recording','starting'].includes(s.phase)}
+async function poll(){try{const s=await(await fetch('/state')).json();$('targetLabel').textContent=s.source?.startsWith('QNX ') ? s.source : 'Inference observability / host';const preview=s.phase==='idle'||showExample;if(preview)example??=await(await fetch('/example')).json();render(preview?example:s);$('exampleButton').disabled=preview||['recording','starting'].includes(s.phase)}
 catch{$('phase').textContent='Disconnected';$('inject').disabled=$('start').disabled=true}finally{setTimeout(poll,350)}}
-fetch('/comparison').then(r=>r.json()).then(rows=>{for(const row of rows){const tr=$('results').insertRow();for(const v of row)tr.insertCell().textContent=v}}).catch(()=>{$('results').textContent='Benchmark unavailable.'});
+fetch('/comparison').then(r=>r.json()).then(data=>{$('comparisonLabel').textContent=data.label;for(const row of data.rows){const tr=$('results').insertRow();for(const v of row)tr.insertCell().textContent=v}}).catch(()=>{$('results').textContent='Benchmark unavailable.'});
 poll();
 </script></body></html>

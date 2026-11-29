@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TraceVault · Incident console</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:clamp(20px,6vw,80px);max-width:1100px;background:#111a21;color:#ecf3f1;font:16px system-ui,sans-serif}header,section{border-bottom:1px solid #43515b;padding:20px 0}h1{font-size:clamp(36px,6vw,72px);margin:10px 0}h2{font-size:20px}button,select,input{font:inherit}button,select{background:#b8eed7;color:#14221d;padding:9px 14px;margin:4px;border:0;border-radius:5px}button:disabled{opacity:.4}output,pre{color:#b8eed7}canvas{width:100%;height:150px;background:#17242c}input{width:100%}pre{white-space:pre-wrap}small{color:#b9c8ce}
+</style><header><small>TRACEVAULT AI / HOST WORKLOAD</small><h1>Incident console</h1><button id="start">Start capture</button><button id="inject" disabled>Inject 2 ms delay</button> <output id="phase">Connecting…</output></header>
+<section><h2>Inference latency</h2><canvas id="chart" width="1000" height="150" aria-label="Last 80 latency measurements"></canvas><small id="range"></small></section>
+<section><h2>Recorded evidence</h2><p id="summary">Start a capture to record an incident. Each run lasts about 15 seconds.</p><label>Inspect <select id="filter"><option>All events</option><option>Triggers</option><option>Raw</option><option>PC1</option><option>Lost</option></select></label><input id="cursor" type="range" min="0" max="0" value="0" aria-label="Recorded event"><pre id="detail"></pre></section>
+<script>
+const el=id=>document.getElementById(id);let archive=[],selected=[];
+function inspect(){let r=selected[+el('cursor').value];el('detail').textContent=r?('Event '+r[0]+' · '+r[1]+' ns since start\n'+({raw:'Raw duration (ns), x, y, probability',pc1:'Reconstructed x, y',lost:'Payload unavailable'}[r[3]])+'\n'+r[4].join('  ')):''}
+function select(){let f=el('filter').value;selected=archive.filter(r=>f==='All events'||(f==='Triggers'?r[2]:r[3]===f.toLowerCase()));el('cursor').max=Math.max(0,selected.length-1);inspect()}
+el('cursor').oninput=inspect;el('filter').onchange=select;
+async function act(path){let r=await fetch(path,{method:'POST'});if(!r.ok)el('phase').textContent='Action unavailable'}
+el('start').onclick=()=>act('/start');el('inject').onclick=()=>act('/inject');
+async function poll(){try{let s=await (await fetch('/state')).json();el('phase').textContent=s.error&&s.phase==='failed'?s.error:s.phase;
+el('start').disabled=!['complete','idle','failed'].includes(s.phase);el('inject').disabled=s.phase!=='recording';
+let ctx=el('chart').getContext('2d');ctx.clearRect(0,0,1000,150);let peak=Math.max(1,...s.rows.map(r=>r[1]));ctx.fillStyle='#a2e6cd';s.rows.forEach((r,i)=>ctx.fillRect(i*12.5,150-145*r[1]/peak,10,145*r[1]/peak));el('range').textContent=s.rows.length?'Latest event '+s.rows.at(-1)[0]+' · visible peak '+(peak/1000).toFixed(1)+' µs':'';
+if(s.archive.length!==archive.length||s.session!==window.session){archive=s.archive;window.session=s.session;select();if(archive.length)el('summary').textContent=['raw','pc1','lost'].map(t=>archive.filter(r=>r[3]===t).length+' '+t).join('  /  ');else el('summary').textContent='Waiting for a completed capture.'}}
+catch{el('phase').textContent='Disconnected';el('inject').disabled=el('start').disabled=true}finally{setTimeout(poll,350)}}poll();
+</script></html>

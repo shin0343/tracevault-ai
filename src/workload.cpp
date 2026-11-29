@@ -4,6 +4,7 @@
 #include <vector>
 #include <chrono>
 #include <cmath>
+#include <csignal>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -18,6 +19,9 @@ struct Event {
     long long time_ns, latency_ns;
     double x, y, probability;
 };
+
+volatile std::sig_atomic_t request_fault = 0;
+void trigger(int) { request_fault = 1; }
 
 int main(int argc, char** argv) {
     if (argc != 5) {
@@ -37,7 +41,7 @@ int main(int argc, char** argv) {
     } catch (...) { return 2; }
     std::string scenario(argv[3]), mode(argv[4]);
     if (count < 1 || count > 10000000 || (mode != "capture" && mode != "off") ||
-        (scenario != "delay" && scenario != "drift" && scenario != "compute" && scenario != "normal")) return 2;
+        (scenario != "delay" && scenario != "drift" && scenario != "compute" && scenario != "normal" && scenario != "live")) return 2;
     Queue<Event, 256, 16> queue;
     std::atomic<bool> done{false};
     auto writer = [&] {
@@ -52,9 +56,12 @@ int main(int argc, char** argv) {
         }
     };
     std::thread worker;
+    if (scenario == "live") std::signal(SIGUSR1, trigger);
+    if (scenario == "live") std::setvbuf(stdout,nullptr,_IOLBF,0);
     if (mode == "capture") worker = std::thread(writer);
     std::mt19937 rng(seed);
     std::uniform_real_distribution<double> signal(-1,1);
+    int remaining = 0;
     auto start = Clock::now();
     // Optional measurement harness, allocated before entering the measured loop.
     std::vector<long long> samples;
@@ -65,9 +72,14 @@ int main(int argc, char** argv) {
     for (int i=0; i<count; ++i) {
         auto begin = Clock::now();
         bool inject = i >= count/2 && i < count/2+5;
+        if (scenario == "live") {
+            if (request_fault) { remaining = 5; request_fault = 0; }
+            inject = remaining > 0;
+            if (inject) --remaining;
+        }
         double x=signal(rng), y=x*0.8+signal(rng)*0.1;
         if (inject && scenario == "drift") y += 2;
-        if (inject && scenario == "delay") std::this_thread::sleep_for(2ms);
+        if (inject && (scenario == "delay" || scenario == "live")) std::this_thread::sleep_for(2ms);
         if (inject && scenario == "compute")
             for (int j=0; j<40000; ++j) sink = std::sin(x+j);
         double p = 1/(1+std::exp(-(weights[0]*x+weights[1]*y+weights[2])));
@@ -78,7 +90,7 @@ int main(int argc, char** argv) {
         if (mode == "capture" && !queue.push(e, e.latency_ns >= 500000)) ++dropped;
         if (measure)
             samples.push_back(std::chrono::duration_cast<std::chrono::nanoseconds>(Clock::now()-begin).count());
-        std::this_thread::sleep_for(100us);
+        std::this_thread::sleep_for(scenario == "live" ? 10ms : 100us);
     }
     done.store(true,std::memory_order_release);
     if (worker.joinable()) worker.join();
